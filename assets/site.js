@@ -381,7 +381,7 @@
 
 /* logo da CProject em traçado fino, sem preenchimento, desenhando em loop no fundo das seções */
 (() => {
-  const secs = [...document.querySelectorAll('main > section.sec')].filter(s => !s.matches('.sx-reel'));
+  const secs = [...document.querySelectorAll('main > section.sec')].filter(s => !s.matches('.sx-reel') && (!s.matches('.light') || document.body.classList.contains('pg-sites')));
   if (!secs.length || !window.fetch) return;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   fetch('/assets/brand/logo.svg?v=1').then(r => r.ok ? r.text() : '').then(txt => {
