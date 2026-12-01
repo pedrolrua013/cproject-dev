@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '29'
+VERSAO = '30'
 HOJE = '2026-11-22'
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -325,9 +325,27 @@ PRODUTOS = {
 }
 
 
+def showreel():
+    caps = [(0, 'Ponto de partida', 'suaempresa.com.br/index.html'), (6, 'Design sob medida', 'norte-arquitetura.com.br'), (12, 'Responsivo', 'norte-arquitetura.com.br/celular'),
+            (17, 'Motion', 'norte-arquitetura.com.br/#projetos'), (23, 'Performance', 'pagespeed · norte-arquitetura.com.br'), (26, 'SEO', 'google.com/search?q=arquitetura'),
+            (29, 'Resultado', 'norte-arquitetura.com.br/contato')]
+    bts = ''.join(f'<li><button type="button" data-t="{t}" data-url="{u}" aria-current="false"><b>0{i + 1}</b>{n}</button></li>' for i, (t, n, u) in enumerate(caps))
+    return f'''<section class="sx-reel" id="showreel" aria-labelledby="t-reel" data-sx-reel data-dur="37" data-hud="Showreel"><div class="sx-pin"><div class="in">
+<div class="sx-head"><span class="eb">Sob medida, em 37 segundos</span><h2 id="t-reel">Do site comum ao site <em class="g">que trabalha por você</em></h2><p>Design, motion, performance e SEO: veja como uma página nasce no laboratório.</p></div>
+<div class="sx-stage"><div class="sx-glow" aria-hidden="true"></div><div class="sx-frame">
+<div class="sx-bar"><span class="sx-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sx-url" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-sx-url><b>suaempresa.com.br</b>/index.html</span></span><span class="sx-live">Em produção</span></div>
+<div class="sx-screen" style="background-image:url(/assets/video/sob-medida-poster.webp)"><video playsinline muted loop preload="none" poster="/assets/video/sob-medida-poster.webp" data-sx-d="/assets/video/sob-medida-1080.mp4" data-sx-m="/assets/video/sob-medida-540.mp4" aria-label="Vídeo: como a CProject Lab cria um site sob medida, do design ao resultado"></video>
+<button class="sx-play" type="button" aria-label="Reproduzir vídeo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></button></div>
+<div class="sx-ctl"><button type="button" data-sx-pp aria-label="Reproduzir vídeo"></button><div class="sx-tr"></div><span class="sx-tm">0:00 / 0:37</span>
+<button type="button" class="snd" data-sx-snd aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Ativar som</span></button>
+<button type="button" data-sx-fs aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+</div><ol class="sx-caps" aria-label="Capítulos do vídeo">{bts}</ol></div>
+</div></div></section>'''
+
+
 def produto(path):
     d = PRODUTOS[path]
-    corpo = [topo(d['eb'], d['h1'], d['lead'], d['ctas'], d['sym']), parte(d['parte'])]
+    corpo = [topo(d['eb'], d['h1'], d['lead'], d['ctas'], d['sym'])] + ([showreel()] if path == '/sites-e-landing-pages/' else []) + [parte(d['parte'])]
     if 'extra' in d:
         corpo.append(d['extra']())
     s1 = path == '/sites-e-landing-pages/'
@@ -372,6 +390,10 @@ def jsonld(path, nome, faqs):
 def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
     ld = json.dumps(jsonld(path, nome, faqs), ensure_ascii=False, separators=(',', ':'))
     head = re.sub(r'\?v=\d+', '?v=' + VERSAO, parte('head-comum.html'))
+    sx = path == '/sites-e-landing-pages/'
+    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else ''
+    xp_body = ' class="pg-sites"' if sx else ''
+    xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else ''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -387,10 +409,10 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
 <meta property="og:image" content="{SITE}/assets/og/{og}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{nome} · CProject Lab">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{titulo}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{SITE}/assets/og/{og}.png">
 {head}
-<script src="/_vercel/insights/script.js" defer></script>
+<script src="/_vercel/insights/script.js" defer></script>{xp_head}
 <script type="application/ld+json">{ld}</script>
 </head>
-<body>
+<body{xp_body}>
 {parte('loader.html')}
 {cabecalho(path)}
 <main id="conteudo">
@@ -399,7 +421,7 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
 {rodape()}
 {parte('whatsapp-flutuante.html')}
 <script src="/assets/checkout.js?v={VERSAO}" defer></script>
-<script src="/assets/site.js?v={VERSAO}" defer></script>
+<script src="/assets/site.js?v={VERSAO}" defer></script>{xp_js}
 </body>
 </html>
 '''
