@@ -167,3 +167,75 @@
     document.addEventListener('pointerenter', () => { cur.style.opacity = ''; dot.style.opacity = '' });
   }
 })();
+
+/* ---------- simulação de PageSpeed: site comum x CProject ---------- */
+(() => {
+  const ps = document.querySelector('[data-ps]'); if (!ps) return;
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $$ = s => [...ps.querySelectorAll(s)];
+  const V = {
+    comum: { m: { g: { des: 34, ace: 71, bp: 75, seo: 66 }, m: { fcp: 4.1, lcp: 8.6, tbt: 1380, cls: .31, si: 7.2 } },
+             d: { g: { des: 58, ace: 71, bp: 78, seo: 66 }, m: { fcp: 1.9, lcp: 3.9, tbt: 520, cls: .24, si: 3.4 } } },
+    cproject: { m: { g: { des: 100, ace: 100, bp: 100, seo: 100 }, m: { fcp: .8, lcp: 1.2, tbt: 0, cls: 0, si: 1.1 } },
+                d: { g: { des: 100, ace: 100, bp: 100, seo: 100 }, m: { fcp: .3, lcp: .5, tbt: 0, cls: 0, si: .5 } } }
+  };
+  const URL = { comum: 'sitecomum.com.br', cproject: 'seusite.com.br · feito pela CProject Lab' };
+  const LIM = { fcp: [1.8, 3], lcp: [2.5, 4], tbt: [200, 600], cls: [.1, .25], si: [3.4, 5.8] };
+  const cor = v => v >= 90 ? 'var(--ok)' : v >= 50 ? 'var(--md)' : 'var(--bad)';
+  const nivel = (k, v) => v <= LIM[k][0] ? 'ok' : v <= LIM[k][1] ? 'md' : 'bad';
+  const fmtM = (k, v) => k === 'tbt' ? `${Math.round(v).toLocaleString('pt-BR')} ms` : k === 'cls' ? v.toFixed(2).replace('.', ',').replace(/^0,00$/, '0') : `${v.toFixed(1).replace('.', ',')} s`;
+  const G = Object.fromEntries($$('[data-g]').map(e => [e.dataset.g, { e, b: e.querySelector('b'), v: 0 }]));
+  const M = Object.fromEntries($$('[data-m]').map(e => [e.dataset.m, { e, b: e.querySelector('b'), v: 0 }]));
+  const st = ps.querySelector('[data-ps-st]'), url = ps.querySelector('[data-ps-url]');
+  let modo = 'comum', disp = 'm', anim = 0, viu = false;
+
+  function pinta(gv, mv) {
+    for (const k in G) { const v = Math.round(gv[k]); G[k].e.style.setProperty('--v', v); G[k].e.style.setProperty('--c', cor(v)); G[k].b.textContent = v }
+    for (const k in M) { const v = mv[k], n = nivel(k, v); M[k].e.dataset.n = n; M[k].e.style.setProperty('--c', `var(--${n})`); M[k].b.textContent = fmtM(k, v) }
+  }
+  function vai(alvo, dur, depois) {
+    cancelAnimationFrame(anim);
+    const g0 = Object.fromEntries(Object.entries(G).map(([k, o]) => [k, o.v])), m0 = Object.fromEntries(Object.entries(M).map(([k, o]) => [k, o.v]));
+    const t0 = performance.now(), e = t => 1 - Math.pow(1 - t, 3);
+    const passo = now => {
+      const t = reduz ? 1 : Math.min(1, (now - t0) / dur), k = e(t);
+      const gv = {}, mv = {};
+      for (const x in G) { gv[x] = g0[x] + (alvo.g[x] - g0[x]) * k; G[x].v = gv[x] }
+      for (const x in M) { mv[x] = m0[x] + (alvo.m[x] - m0[x]) * k; M[x].v = mv[x] }
+      pinta(gv, mv);
+      if (t < 1) anim = requestAnimationFrame(passo); else if (depois) depois();
+    };
+    anim = requestAnimationFrame(passo);
+  }
+  function faisca() {
+    if (reduz) return;
+    Object.values(G).forEach(({ e }) => { const r = e.getBoundingClientRect(), p = ps.getBoundingClientRect();
+      for (let i = 0; i < 8; i++) { const f = document.createElement('i'); f.className = 'ps-fx'; const a = Math.random() * 6.28, d = 30 + Math.random() * 40;
+        f.style.left = (r.left - p.left + r.width / 2) + 'px'; f.style.top = (r.top - p.top + Math.min(r.width, 112) / 2) + 'px';
+        f.style.setProperty('--dx', Math.cos(a) * d + 'px'); f.style.setProperty('--dy', Math.sin(a) * d + 'px'); ps.appendChild(f); setTimeout(() => f.remove(), 1000) } });
+  }
+  function analisar(novo) {
+    modo = novo; ps.dataset.modo = modo; ps.classList.remove('fim');
+    $$('.ps-sw button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
+    url.textContent = URL[modo];
+    ps.classList.remove('rodando'); void ps.offsetWidth; ps.classList.add('rodando');
+    st.textContent = 'Analisando a página…';
+    const zero = { g: { des: 0, ace: 0, bp: 0, seo: 0 }, m: Object.fromEntries(Object.entries(M).map(([k, o]) => [k, o.v])) };
+    vai(zero, reduz ? 0 : 350, () => setTimeout(() => vai(V[modo][disp], modo === 'cproject' ? 1600 : 1300, () => {
+      ps.classList.add('fim');
+      if (modo === 'cproject') { st.innerHTML = '<b>100 em tudo.</b> Página leve, imagens otimizadas e código limpo.'; faisca() }
+      else st.innerHTML = 'Lento no celular. Toque em <b>Com a CProject</b> para ver a diferença.';
+    }), reduz ? 0 : 900));
+  }
+  $$('.ps-sw button').forEach(b => b.addEventListener('click', () => analisar(b.dataset.modo)));
+  $$('.ps-dev button').forEach(b => b.addEventListener('click', () => {
+    disp = b.dataset.d; ps.dataset.disp = disp;
+    $$('.ps-dev button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    analisar(modo);
+  }));
+  pinta(V.comum.m.g, V.comum.m.m); for (const k in G) G[k].v = V.comum.m.g[k]; for (const k in M) M[k].v = V.comum.m.m[k];
+  for (const k in G) { G[k].v = 0; G[k].e.style.setProperty('--v', 0); G[k].b.textContent = '0' }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting && !viu) { viu = true; o.disconnect(); analisar('comum') } }), { threshold: .45 }).observe(ps);
+  } else analisar('comum');
+})();

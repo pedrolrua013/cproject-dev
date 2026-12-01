@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '31'
+VERSAO = '32'
 HOJE = '2026-11-22'
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -346,9 +346,32 @@ def showreel():
 </div></div></section>'''
 
 
+def pagespeed():
+    gs = [('des', 'Desempenho'), ('ace', 'Acessibilidade'), ('bp', 'Boas práticas'), ('seo', 'SEO')]
+    gauges = ''.join(f'<div class="ps-g" data-g="{k}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27"/></svg><b>0</b><span>{n}</span></div>' for k, n in gs)
+    ms = [('fcp', 'Primeira renderização'), ('lcp', 'Maior renderização (LCP)'), ('tbt', 'Bloqueio total'), ('cls', 'Mudança de layout (CLS)'), ('si', 'Índice de velocidade')]
+    mets = ''.join(f'<li data-m="{k}"><i></i><span>{n}</span><b>—</b></li>' for k, n in ms)
+    return f'''<section class="sec ps-sec" id="performance" aria-labelledby="t-ps" data-hud="Performance"><div class="in">
+<div class="hd rv"><span class="eb">Performance comprovada</span><h2 id="t-ps">Rápido de verdade, <em class="g">medido pelo Google</em></h2><p>Site lento perde cliente antes de carregar. Veja a diferença entre um site comum e um site feito pela CProject Lab no relatório de desempenho.</p></div>
+<div class="ps-wrap rv"><div class="psp" data-ps data-modo="comum" data-disp="m">
+<div class="ps-top"><span class="ps-tt">Relatório de desempenho</span><span class="ps-url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-ps-url>sitecomum.com.br</span></span>
+<div class="ps-dev" role="tablist" aria-label="Dispositivo"><button type="button" role="tab" data-d="m" aria-selected="true">Celular</button><button type="button" role="tab" data-d="d" aria-selected="false">Computador</button></div></div>
+<div class="ps-scan" aria-hidden="true"><i></i></div>
+<div class="ps-body"><div class="ps-gs">{gauges}</div>
+<div class="ps-ms"><p class="ps-mt">Métricas de carregamento</p><ul>{mets}</ul></div></div>
+<div class="ps-ft"><div class="ps-sw" role="group" aria-label="Comparar"><button type="button" data-modo="comum" aria-pressed="true">Site comum</button>
+<button type="button" class="ps-cp" data-modo="cproject" aria-pressed="false"><img src="/assets/brand/isotipo.svg" alt="" width="18" height="18">Com a CProject</button></div>
+<p class="ps-st" aria-live="polite" data-ps-st>Toque em <b>Com a CProject</b> para analisar de novo.</p></div>
+<div class="ps-ok" aria-hidden="true"><span>Performance comprovada</span></div>
+</div><p class="ps-nota">Simulação ilustrativa. Os números variam por projeto; cada site da CProject Lab é medido no PageSpeed Insights antes da entrega.</p></div>
+</div></section>'''
+
+
 def produto(path):
     d = PRODUTOS[path]
     corpo = [topo(d['eb'], d['h1'], d['lead'], d['ctas'], d['sym'])] + ([showreel()] if path == '/sites-e-landing-pages/' else []) + [parte(d['parte'])]
+    if path == '/sites-e-landing-pages/':
+        corpo.append(pagespeed())
     if 'extra' in d:
         corpo.append(d['extra']())
     s1 = path == '/sites-e-landing-pages/'
