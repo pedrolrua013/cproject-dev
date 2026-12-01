@@ -977,3 +977,6 @@ footer .logo img{height:40px}
 .pv-ad,.pv-up{min-height:0;overflow:hidden}
 .pv-up{padding-bottom:20px}
 .pv-up em{bottom:6px}
+.pr .pre.de{font:500 1rem/1 var(--f);letter-spacing:0;text-transform:none;color:var(--tx-3)}
+.pr .pre.de s{color:var(--tx-2);text-decoration-thickness:2px;text-decoration-color:#FF6B5B}
+.gr-combo{margin-top:clamp(18px,2.4vw,26px)}
