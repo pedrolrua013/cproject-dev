@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '30'
+VERSAO = '31'
 HOJE = '2026-11-22'
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -48,7 +48,7 @@ LINHAS = [
     ('/intelligence/', 'CProject Intelligence', 'asterisco', 'Ganhar tempo com IA',
      'IA sob medida para a sua rotina e automações que tiram tarefa repetitiva da equipe.', 'Projeto sob medida'),
     ('/growth/', 'CProject Growth', 'crescer', 'Atrair mais clientes',
-     'Gestão de tráfego pago no Google e nas redes sociais, com plano único.', 'R$ 500/mês + verba'),
+     'Tráfego pago e conteúdo para redes sociais com templates da sua marca.', 'Planos de R$ 500/mês'),
     ('/data/', 'CProject Data', 'igual', 'Decidir com base em números',
      'Dashboards sob medida com os seus dados, para acompanhar o que importa.', 'Projeto sob medida'),
 ]
@@ -141,7 +141,7 @@ NOTA_CONSULTORIA = 'Não sabe se é a solução certa? <a href="/consultoria/">C
 
 # ---------------------------------------------------------------- home
 FAQ_HOME = [
-    ('O que a CProject Lab faz?', 'Somos um laboratório que estuda soluções para potencializar negócios. Além da consultoria CProject Consulting, temos cinco linhas que podem ser contratadas separadamente: sites e landing pages, Sistemas Lab, CProject Intelligence (IA e automações), CProject Growth (tráfego pago) e CProject Data (dashboards e BI).'),
+    ('O que a CProject Lab faz?', 'Somos um laboratório que estuda soluções para potencializar negócios. Além da consultoria CProject Consulting, temos cinco linhas que podem ser contratadas separadamente: sites e landing pages, Sistemas Lab, CProject Intelligence (IA e automações), CProject Growth (tráfego pago e conteúdo para redes sociais) e CProject Data (dashboards e BI).'),
     ('Posso contratar só uma solução?', 'Sim. Cada solução pode ser contratada separadamente. A consultoria é indicada para quem ainda não sabe por onde começar ou quer um plano completo.'),
     ('Como funciona a consultoria gratuita?', 'Começa com uma entrevista inicial gratuita, em que entendemos o negócio, os fluxos, o que já existe e onde você quer chegar. Depois analisamos tudo e entregamos um plano de ação com as soluções recomendadas e o orçamento de cada uma.'),
     ('A entrevista inicial tem custo?', 'Não. A entrevista inicial é gratuita e sem compromisso de contratação.'),
@@ -296,19 +296,22 @@ PRODUTOS = {
     '/growth/': dict(
         eb='CProject Growth', sym='crescer', parte='linha-growth.html',
         h1='Mais clientes <em class="g">chegando até você</em>',
-        lead='Gestão de tráfego pago no Google e nas redes sociais, com plano único de R$ 500 por mês e a verba dos anúncios definida com você.',
-        ctas=[('Quero o Growth', '#formulario'), ('Ver o plano', '#growth')],
-        passos=[('Briefing', 'Entendemos o negócio, o público, a região e o objetivo das campanhas.'),
-                ('Criação das campanhas', 'Planejamos e criamos os anúncios no Google e nas redes sociais.'),
-                ('Campanhas no ar', 'Publicamos e acompanhamos de perto o desempenho dos anúncios.'),
-                ('Acompanhamento e ajustes', 'Conversamos sobre os resultados direto com quem gerencia e ajustamos o que for preciso.')],
-        faq=[('Como funciona o pagamento?', 'A gestão de R$ 500 é cobrada todo mês. A verba dos anúncios é paga direto à plataforma, no cartão ou boleto do próprio cliente.'),
-             ('A verba dos anúncios está inclusa nos R$ 500?', 'Não. Os R$ 500 por mês são pela gestão das campanhas. A verba dos anúncios é definida com você e fica por conta do cliente.'),
+        lead='Tráfego pago no Google e nas redes sociais e conteúdo para o Instagram com templates da sua marca. Dois planos de R$ 500 por mês, contratados juntos ou separados.',
+        ctas=[('Quero o Growth', '#formulario'), ('Ver os planos', '#growth')],
+        passos=[('Briefing', 'Entendemos o negócio, o público, a região e o objetivo dos anúncios e do conteúdo.'),
+                ('Planejamento', 'Montamos as campanhas e, no plano de conteúdo, os templates da sua marca e o calendário do mês.'),
+                ('No ar', 'Campanhas publicadas e posts aprovados por você antes de ir para as redes.'),
+                ('Acompanhamento e ajustes', 'Conversamos sobre os resultados direto com quem faz e ajustamos o que for preciso.')],
+        faq=[('Qual a diferença entre os dois planos?', 'O Growth Tráfego cuida dos anúncios pagos no Google e nas redes sociais. O Growth Conteúdo cria 12 posts personalizados por mês para o seu perfil, com templates feitos para a sua marca. Cada um custa R$ 500 por mês e pode ser contratado sozinho.'),
+             ('O que entra nos 12 posts do Growth Conteúdo?', 'Doze conteúdos por mês entre feed, carrossel, reels e stories, definidos com você no calendário do mês, com legenda pronta.'),
+             ('Os templates são exclusivos?', 'Sim. Os templates são desenvolvidos só para a sua marca, com as suas cores, fontes e identidade visual. Não usamos modelo genérico.'),
+             ('Como funciona o pagamento?', 'Cada plano custa R$ 500 e é cobrado todo mês. No Growth Tráfego, a verba dos anúncios é paga direto à plataforma, no cartão ou boleto do próprio cliente.'),
+             ('A verba dos anúncios está inclusa no Growth Tráfego?', 'Não. Os R$ 500 por mês são pela gestão das campanhas. A verba dos anúncios é definida com você e fica por conta do cliente.'),
              ('Em quais plataformas vocês anunciam?', 'No Google e nas redes sociais. A escolha depende do seu público e do objetivo.'),
              ('Quanto devo investir em anúncios?', 'Depende da região, da concorrência e do objetivo. Definimos o valor junto com você no briefing.'),
              ('Recebo relatório dos resultados?', 'Sim. Todo mês você recebe um relatório com cliques, contatos e custo por contato.'),
              ('Combina com um site novo?', 'Sim. Anúncio bom precisa de uma página que converta: sites e landing pages da CProject Lab já saem preparados para isso.')],
-        form=('CProject Growth', 'Vamos trazer mais clientes?', 'Conte sobre o seu negócio e a região que você atende. Respondemos com os próximos passos.', 'Quero o Growth')),
+        form=('CProject Growth', 'Vamos trazer mais clientes?', 'Conte sobre o seu negócio, a região que você atende e se o interesse é tráfego, conteúdo ou os dois. Respondemos com os próximos passos.', 'Quero o Growth')),
     '/data/': dict(
         eb='CProject Data', sym='igual', parte='linha-data.html',
         h1='Decisões com base em <em class="g">dados</em>',
@@ -443,8 +446,8 @@ PAGINAS = [
     ('/intelligence/', 'CProject Intelligence · Packs de IA e automações · CProject Lab',
      'Packs de IA por profissão, IA sob medida para a sua empresa e automações, inclusive pelo WhatsApp.',
      'CProject Intelligence', lambda: produto('/intelligence/'), 'intelligence', PRODUTOS['/intelligence/']['faq']),
-    ('/growth/', 'CProject Growth · Gestão de tráfego pago · CProject Lab',
-     'Gestão de tráfego pago no Google e nas redes sociais com plano único de R$ 500 por mês, mais a verba dos anúncios.',
+    ('/growth/', 'CProject Growth · Tráfego pago e conteúdo · CProject Lab',
+     'Tráfego pago no Google e nas redes sociais e 12 posts personalizados por mês com templates da sua marca. Planos de R$ 500 por mês.',
      'CProject Growth', lambda: produto('/growth/'), 'growth', PRODUTOS['/growth/']['faq']),
     ('/data/', 'CProject Data · Dashboards e BI · CProject Lab',
      'Templates de BI por segmento, integração de dados e dashboards sob medida para decidir com base em números.',
