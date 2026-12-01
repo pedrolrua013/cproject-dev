@@ -126,10 +126,11 @@
     if (wire) { wire.style.setProperty('--rx', nx.toFixed(3)); wire.style.setProperty('--ry', ny.toFixed(3)) }
     if (rv) {
       if (largo() && !reduz) {
-        const r = rv.reel.getBoundingClientRect(), tot = r.height - innerHeight;
-        const p = clamp(-r.top / (tot * .55), 0, 1), e = ease(p);
+        const r = rv.reel.querySelector('.sx-pin').getBoundingClientRect(), tot = r.height - innerHeight;
+        const p = clamp((innerHeight * .9 - r.top) / (innerHeight * .9 + tot * .35), 0, 1), e = ease(p);
         rv.reel.style.setProperty('--p', p.toFixed(3)); rv.reel.style.setProperty('--e', e.toFixed(3));
-      } else { rv.reel.style.setProperty('--e', 1) }
+        body.classList.toggle('sx-in-reel', r.top < innerHeight * .3 && r.bottom > innerHeight * .7);
+      } else { rv.reel.style.setProperty('--e', 1); body.classList.remove('sx-in-reel') }
     }
     const doc = document.documentElement, hp = clamp(scrollY / (doc.scrollHeight - innerHeight), 0, 1);
     hud.style.setProperty('--hp', hp.toFixed(3)); hud.classList.toggle('on', scrollY > innerHeight * .4);

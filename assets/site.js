@@ -378,3 +378,19 @@
   const upd = () => { const r = m.getBoundingClientRect(), vh = innerHeight; const p = (vh - r.top) / (vh * .9); ws.forEach((w, i) => w.classList.toggle('on', p > .35 + i * .18)); };
   addEventListener('scroll', upd, {passive: true}); upd();
 })();
+
+/* logo da CProject em traçado fino, sem preenchimento, desenhando em loop no fundo das seções */
+(() => {
+  const secs = [...document.querySelectorAll('main > section.sec')].filter(s => !s.matches('.sx-reel'));
+  if (!secs.length || !window.fetch) return;
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fetch('/assets/brand/logo.svg?v=1').then(r => r.ok ? r.text() : '').then(txt => {
+    const vb = (txt.match(/viewBox="([^"]+)"/) || [])[1]; const ds = [...txt.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
+    if (!vb || !ds.length) return;
+    const n = ds.length;
+    const svg = i => `<svg class="lg-tr ${i % 2 ? 'esq' : 'dir'}" viewBox="${vb}" aria-hidden="true" focusable="false">${ds.map((d, k) =>
+      `<path d="${d}" pathLength="1" style="--k:${(k / n).toFixed(3)}"/>`).join('')}</svg>`;
+    const io = 'IntersectionObserver' in window && !reduz ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lg-on', e.isIntersecting)), { rootMargin: '100px' }) : null;
+    secs.forEach((s, i) => { s.insertAdjacentHTML('afterbegin', svg(i)); const el = s.firstElementChild; if (io) io.observe(el); else el.classList.add('lg-on') });
+  }).catch(() => {});
+})();

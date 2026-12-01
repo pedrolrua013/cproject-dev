@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '33'
+VERSAO = '34'
 HOJE = '2026-11-22'
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -333,8 +333,8 @@ def showreel():
             (17, 'Motion', 'norte-arquitetura.com.br/#projetos'), (23, 'Performance', 'pagespeed · norte-arquitetura.com.br'), (26, 'SEO', 'google.com/search?q=arquitetura'),
             (29, 'Resultado', 'norte-arquitetura.com.br/contato')]
     bts = ''.join(f'<li><button type="button" data-t="{t}" data-url="{u}" aria-current="false"><b>0{i + 1}</b>{n}</button></li>' for i, (t, n, u) in enumerate(caps))
-    return f'''<section class="sx-reel" id="showreel" aria-labelledby="t-reel" data-sx-reel data-dur="37" data-hud="Showreel"><div class="sx-pin"><div class="in">
-<div class="sx-head"><span class="eb">Sob medida, em 37 segundos</span><h2 id="t-reel">Do site comum ao site <em class="g">que trabalha por você</em></h2><p>Design, motion, performance e SEO: veja como uma página nasce no laboratório.</p></div>
+    return f'''<section class="sx-reel" id="showreel" aria-labelledby="t-reel" data-sx-reel data-dur="37" data-hud="Showreel"><div class="in sx-hd-w"><div class="sx-head"><span class="eb">Sob medida, em 37 segundos</span><h2 id="t-reel">Do site comum ao site <em class="g">que trabalha por você</em></h2><p>Design, motion, performance e SEO: veja como uma página nasce no laboratório.</p></div></div><div class="sx-pin"><div class="in">
+
 <div class="sx-stage"><div class="sx-glow" aria-hidden="true"></div><div class="sx-frame">
 <div class="sx-bar"><span class="sx-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sx-url" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-sx-url><b>suaempresa.com.br</b>/index.html</span></span><span class="sx-live">Em produção</span></div>
 <div class="sx-screen" style="background-image:url(/assets/video/sob-medida-poster.webp)"><video playsinline muted loop preload="none" poster="/assets/video/sob-medida-poster.webp" data-sx-d="/assets/video/sob-medida-1080.mp4" data-sx-m="/assets/video/sob-medida-540.mp4" aria-label="Vídeo: como a CProject Lab cria um site sob medida, do design ao resultado"></video>
@@ -342,7 +342,7 @@ def showreel():
 <div class="sx-ctl"><button type="button" data-sx-pp aria-label="Reproduzir vídeo"></button><div class="sx-tr"></div><span class="sx-tm">0:00 / 0:37</span>
 <button type="button" class="snd" data-sx-snd aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Ativar som</span></button>
 <button type="button" data-sx-fs aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-</div><ol class="sx-caps" aria-label="Capítulos do vídeo">{bts}</ol></div>
+</div><ol class="sx-caps" hidden>{bts}</ol></div>
 </div></div></section>'''
 
 

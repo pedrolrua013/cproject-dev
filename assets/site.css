@@ -980,3 +980,12 @@ footer .logo img{height:40px}
 .pr .pre.de{font:500 1rem/1 var(--f);letter-spacing:0;text-transform:none;color:var(--tx-3)}
 .pr .pre.de s{color:var(--tx-2);text-decoration-thickness:2px;text-decoration-color:#FF6B5B}
 .gr-combo{margin-top:clamp(18px,2.4vw,26px)}
+/* logo em traçado no fundo das seções */
+.lg-tr{position:absolute;z-index:-1;top:50%;width:clamp(300px,44vw,680px);height:auto;pointer-events:none;overflow:visible;opacity:.5;transform:translateY(-50%)}
+.lg-tr.dir{right:-6%}.lg-tr.esq{left:-6%}
+.lg-tr path{fill:none;stroke:rgba(195,177,215,.28);stroke-width:.32;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}
+.light .lg-tr path{stroke:rgba(59,40,111,.2)}
+.lg-tr.lg-on path{animation:lgTr 11s cubic-bezier(.45,0,.25,1) infinite;animation-delay:calc(var(--k) * 1.6s)}
+@keyframes lgTr{0%{stroke-dashoffset:1}42%,58%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@media (max-width:700px){.lg-tr{width:110vw;top:auto;bottom:-4%;transform:none;opacity:.35}.lg-tr.dir{right:-30%}.lg-tr.esq{left:-30%}}
+@media (prefers-reduced-motion:reduce){.lg-tr path{stroke-dashoffset:0;animation:none}}
