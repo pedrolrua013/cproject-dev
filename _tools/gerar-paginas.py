@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '35'
+VERSAO = '36'
 HOJE = '2026-11-22'
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -259,7 +259,7 @@ PRODUTOS = {
         faq=[('O site aparece no Google?', 'Configuramos o SEO de cada página e os dados estruturados para o Google entender o seu negócio. A posição depende também da concorrência e do conteúdo, mas o site já sai preparado.'),
              ('Vocês cuidam de domínio e hospedagem?', 'Sim. Publicamos e mantemos o site no ar, com domínio, certificado de segurança e ajustes quando você precisar.'),
              ('Qual a diferença entre site e landing page?', 'O site apresenta a empresa como um todo, em várias páginas. A landing page é uma página única focada em uma oferta ou campanha.'),
-             ('Quanto custa?', 'A Landing Page Personalizada sai a partir de 2x de R$ 500,00. Sites completos são orçados conforme o escopo. Os modelos prontos (Template e Hospedada) estão em produção.'),
+             ('Quanto custa?', 'A Landing Page Personalizada sai a partir de 2x de R$ 500,00 e o Site Institucional com painel administrativo, a partir de 2x de R$ 997,00. A Landing Page Hospedada, com modelo pronto, sai por R$ 297 e está em produção.'),
              ('Como funciona o pagamento?', 'Projetos: 50% na aprovação da proposta e 50% na entrega. Mensalidades (hospedagem, gestão de tráfego e assinaturas) são cobradas todo mês. As formas de pagamento são informadas na proposta.')],
         form=('Sites e landing pages', 'Vamos criar o seu site?', 'Conte sobre o seu negócio e o que o site precisa ter. Respondemos com os próximos passos e o orçamento.', 'Quero um site')),
     '/sistemas-lab/': dict(

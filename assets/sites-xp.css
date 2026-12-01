@@ -235,3 +235,4 @@
 
 body.sx-in-reel>.wa{opacity:0!important;pointer-events:none;transition:opacity .3s}
 body.sx-in-reel .sx-hud{opacity:0}
+@media (min-width:1000px){.pg-sites .plans.p3 .plan.pl-top{transform:perspective(900px) rotateX(var(--tx2,0deg)) rotateY(var(--ty2,0deg)) scale(1.045)}}

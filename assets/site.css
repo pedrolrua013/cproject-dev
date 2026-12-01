@@ -988,3 +988,4 @@ footer .logo img{height:40px}
 @keyframes lgTr{0%{stroke-dashoffset:1}42%,58%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
 @media (max-width:700px){.lg-tr{width:110vw;top:auto;bottom:-4%;transform:none;opacity:.35}.lg-tr.dir{right:-30%}.lg-tr.esq{left:-30%}}
 @media (prefers-reduced-motion:reduce){.lg-tr path{stroke-dashoffset:0;animation:none}}
+@media (min-width:1000px){.plans.p3 .plan.pl-top{transform:scale(1.045);z-index:2}.plans.p3 .plan.pl-top:hover{transform:scale(1.045) translateY(-4px)}}
