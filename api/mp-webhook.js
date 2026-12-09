@@ -1,7 +1,7 @@
 // Notificações do Mercado Pago. Quando um Pix do checkout é aprovado, envia o acesso ao comprador e avisa a CProject.
-// Opcional: MP_WEBHOOK_SECRET (assinatura secreta configurada em Suas integrações > Webhooks) para validar a origem.
+// Evento: Order (Mercado Pago). Opcional: MP_WEBHOOK_SECRET (assinatura secreta em Suas integrações > Webhooks) para validar a origem.
 const crypto = require('crypto');
-const {mp, token, so, PRODUTOS} = require('./_mp');
+const {mp, token, situacao, idOk, PRODUTOS} = require('./_mp');
 const {enviar} = require('./_smtp');
 
 const brl = v => Number(v).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
@@ -23,28 +23,28 @@ module.exports = async (req, res) => {
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
   b = b || {};
-  // só o formato Webhook (corpo com type=payment); o IPN antigo (?topic=payment) é ignorado para não enviar o acesso duas vezes
-  const id = String((b.data && b.data.id) || '');
-  const tipo = b.type;
-  if (tipo !== 'payment' || !/^\d{6,20}$/.test(id)) return res.status(200).json({ok: true});
+  const id = String(req.query['data.id'] || (b.data && b.data.id) || '');
+  const tipo = b.type || req.query.type;
+  if (tipo !== 'order' || !idOk(id)) return res.status(200).json({ok: true});
+  // avisa só na notificação de order processada, para não enviar o acesso duas vezes
+  if (b.action && b.action !== 'order.processed') return res.status(200).json({ok: true});
   if (!assinaturaOk(req, id)) return res.status(401).json({ok: false});
   if (!token()) return res.status(503).json({ok: false});
 
   try {
-    const p = await mp(`/v1/payments/${id}`); // a fonte da verdade é sempre a API, nunca o corpo da notificação
+    const p = await mp(`/v1/orders/${encodeURIComponent(id)}`); // a fonte da verdade é sempre a API, nunca o corpo da notificação
     const [slug] = String(p.external_reference || '').split(':');
     const prod = PRODUTOS[slug];
-    if (!prod || p.status !== 'approved') return res.status(200).json({ok: true});
-    const m = p.metadata || {}, email = (p.payer && p.payer.email) || '';
-    const nome = m.nome || [p.payer && p.payer.first_name, p.payer && p.payer.last_name].filter(Boolean).join(' ');
+    if (!prod || situacao(p) !== 'approved') return res.status(200).json({ok: true});
+    const email = (p.payer && p.payer.email) || '';
+    const nome = [p.payer && p.payer.first_name, p.payer && p.payer.last_name].filter(Boolean).join(' ') || 'cliente';
     const link = process.env[prod.entregaEnv] || '';
-    const tarefas = [enviar({subject: `Venda aprovada · ${prod.titulo} · ${brl(p.transaction_amount)} · ${nome}`, replyTo: email, text: [
-      'Pix aprovado no checkout:', '', `Produto: ${prod.titulo}`, `Valor: ${brl(p.transaction_amount)}`, `Nome: ${nome}`, `E-mail: ${email}`,
-      `WhatsApp: ${m.whatsapp || '-'}${m.whatsapp ? ` (https://wa.me/55${so(m.whatsapp).replace(/^55(?=\d{10,11}$)/, '')})` : ''}`,
-      `Pagamento: ${p.id}`, link ? `Acesso enviado: ${link}` : 'ATENÇÃO: link de acesso não configurado (enviar manualmente).',
+    const tarefas = [enviar({subject: `Venda aprovada · ${prod.titulo} · ${brl(p.total_amount)} · ${nome}`, replyTo: email, text: [
+      'Pix aprovado no checkout:', '', `Produto: ${prod.titulo}`, `Valor: ${brl(p.total_amount)}`, `Nome: ${nome}`, `E-mail: ${email}`,
+      'WhatsApp: veja o e-mail "Pix gerado" desta mesma order', `Order: ${p.id}`, link ? `Acesso enviado: ${link}` : 'ATENÇÃO: link de acesso não configurado (enviar manualmente).',
     ].join('\n')})];
     if (email) tarefas.push(enviar({to: email, subject: `Seu acesso ao ${prod.titulo}`, html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1D131E">
-<h2 style="color:#3B286F">Pagamento confirmado!</h2><p>Olá, ${esc(nome.split(' ')[0])}. Recebemos seu Pix de <b>${brl(p.transaction_amount)}</b> pelo <b>${esc(prod.titulo)}</b>.</p>
+<h2 style="color:#3B286F">Pagamento confirmado!</h2><p>Olá, ${esc(nome.split(' ')[0])}. Recebemos seu Pix de <b>${brl(p.total_amount)}</b> pelo <b>${esc(prod.titulo)}</b>.</p>
 ${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#3B286F;color:#fff;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Acessar o ${esc(prod.titulo)}</a></p><p style="font-size:13px;color:#555">Se o botão não abrir, copie este link: ${esc(link)}</p>` : '<p>Em instantes nossa equipe envia o seu acesso pelo WhatsApp.</p>'}
 <p>Qualquer dúvida, é só responder este e-mail ou chamar no WhatsApp +55 (11) 99754-6685.</p><p>Equipe CProject Lab</p></div>`}));
     await Promise.allSettled(tarefas);

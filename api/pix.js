@@ -1,6 +1,6 @@
-// Checkout Pix: GET ?produto=slug devolve os dados públicos do produto; POST cria a cobrança Pix no Mercado Pago.
+// Checkout Pix: GET ?produto=slug devolve os dados públicos do produto; POST cria a cobrança Pix no Mercado Pago (API de Orders).
 // Variáveis (Vercel > Settings > Environment Variables): MP_ACCESS_TOKEN (obrigatória), LAB_DATA_URL (link de acesso entregue).
-const {mp, token, cpfOk, cnpjOk, so, resumo, expiraEm, uuid, PRODUTOS} = require('./_mp');
+const {mp, token, cpfOk, cnpjOk, so, resumo, uuid, PRODUTOS} = require('./_mp');
 const {enviar} = require('./_smtp');
 
 const limpa = (v, max) => String(v ?? '').replace(/[\u0000-\u001F<>]/g, '').trim().slice(0, max);
@@ -37,28 +37,26 @@ module.exports = async (req, res) => {
   if (!token()) { console.error('pix: MP_ACCESS_TOKEN não configurado'); return res.status(503).json({ok: false, erro: 'config'}); }
 
   const [primeiro, ...resto] = d.nome.split(/\s+/);
-  const host = req.headers.host && !/localhost|vercel\.app/.test(req.headers.host) ? `https://${req.headers.host}` : 'https://cproject.com.br';
   const ref = `${slug}:${uuid()}`;
+  const valor = prod.valor.toFixed(2);
   try {
-    const p = await mp('/v1/payments', {
+    const p = await mp('/v1/orders', {
       method: 'POST', headers: {'X-Idempotency-Key': uuid()},
       body: JSON.stringify({
-        transaction_amount: prod.valor, description: prod.titulo, payment_method_id: 'pix',
-        external_reference: ref, notification_url: `${host}/api/mp-webhook/`, date_of_expiration: expiraEm(30),
-        statement_descriptor: 'CPROJECT',
+        type: 'online', processing_mode: 'automatic', total_amount: valor, external_reference: ref,
+        transactions: {payments: [{amount: valor, payment_method: {id: 'pix', type: 'bank_transfer'}, expiration_time: 'PT30M'}]},
         payer: {email: d.email, first_name: primeiro, last_name: resto.join(' ') || primeiro,
           identification: {type: pj ? 'CNPJ' : 'CPF', number: d.doc}},
-        metadata: {produto: slug, whatsapp: so(d.whatsapp), nome: d.nome},
-        additional_info: {items: [{id: slug, title: prod.titulo, description: prod.descricao, quantity: 1, unit_price: prod.valor, category_id: 'services'}]},
       }),
     });
-    const t = (p.point_of_interaction || {}).transaction_data || {};
+    const pm = ((((p.transactions || {}).payments || [])[0]) || {}).payment_method || {};
+    const t = {qr_code: pm.qr_code, qr_code_base64: pm.qr_code_base64};
     if (!t.qr_code) throw new Error('sem qr_code');
     enviar({subject: `Checkout · Pix gerado · ${prod.titulo} · ${d.nome}`, replyTo: d.email, text: [
       'Um Pix foi gerado no checkout (ainda não pago):', '', `Produto: ${prod.titulo} (${brl(prod.valor)})`, `Nome: ${d.nome}`,
-      `E-mail: ${d.email}`, `WhatsApp: ${d.whatsapp} (https://wa.me/55${so(d.whatsapp).replace(/^55(?=\d{10,11}$)/, '')})`, `Pagamento: ${p.id}`,
+      `E-mail: ${d.email}`, `WhatsApp: ${d.whatsapp} (https://wa.me/55${so(d.whatsapp).replace(/^55(?=\d{10,11}$)/, '')})`, `Order: ${p.id}`,
     ].join('\n')}).catch(e => console.error('pix: aviso por e-mail falhou', e.message));
-    return res.status(200).json({ok: true, ...resumo(p), qr: t.qr_code, qr64: t.qr_code_base64 || null});
+    return res.status(200).json({ok: true, ...resumo(p), expira: new Date(Date.now() + 30 * 60000).toISOString(), qr: t.qr_code, qr64: t.qr_code_base64 || null});
   } catch (e) {
     console.error('pix: falha ao criar cobrança', e.message, JSON.stringify(e.body || {}).slice(0, 500));
     return res.status(502).json({ok: false, erro: 'mp'});

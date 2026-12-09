@@ -24,23 +24,25 @@ function cnpjOk(c) {
   return dv(12) === +c[12] && dv(13) === +c[13];
 }
 
-// Resumo público de um pagamento: nunca devolve dados do comprador.
-function resumo(p) {
-  const [slug] = String(p.external_reference || '').split(':');
+// Situação simplificada de uma order para o navegador: approved, pending ou expired.
+function situacao(o) {
+  const pg = ((o.transactions || {}).payments || [])[0] || {};
+  if (o.status === 'processed' && (o.status_detail === 'accredited' || pg.status_detail === 'accredited')) return 'approved';
+  if (['canceled', 'cancelled', 'expired', 'failed', 'refunded', 'charged_back'].includes(o.status) || o.status_detail === 'expired') return 'expired';
+  return 'pending';
+}
+
+// Resumo público de uma order: nunca devolve dados do comprador.
+function resumo(o) {
+  const [slug] = String(o.external_reference || '').split(':');
   const prod = PRODUTOS[slug];
-  const aprovado = p.status === 'approved';
+  const status = situacao(o);
   return {
-    id: p.id, status: p.status, produto: slug, valor: p.transaction_amount,
-    expira: p.date_of_expiration || null,
-    entrega: aprovado && prod ? (process.env[prod.entregaEnv] || null) : null,
+    id: o.id, status, produto: slug, valor: Number(o.total_amount),
+    entrega: status === 'approved' && prod ? (process.env[prod.entregaEnv] || null) : null,
   };
 }
 
-// Data no formato que o Mercado Pago aceita: 2026-12-09T12:30:00.000-03:00
-function expiraEm(min) {
-  const d = new Date(Date.now() + min * 60000 - 3 * 3600000);
-  return d.toISOString().replace('Z', '-03:00');
-}
-
+const idOk = id => /^[A-Za-z0-9]{6,40}$/.test(String(id || ''));
 const uuid = () => crypto.randomUUID();
-module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, expiraEm, uuid, PRODUTOS};
+module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, PRODUTOS};
