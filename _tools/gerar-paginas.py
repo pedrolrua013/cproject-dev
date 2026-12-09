@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '39'
+VERSAO = '40'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -493,12 +493,12 @@ FAQ_LABDATA = [
     ('Funciona com qualquer planilha?', 'Funciona com planilhas em formato de tabela, com uma linha por registro e os nomes das colunas na primeira linha. O Lab Data reconhece sozinho datas, valores, categorias, status e identificadores, e você pode corrigir o tipo de uma coluna se precisar.'),
     ('Meus dados ficam seguros?', 'A leitura da planilha acontece no seu navegador: o arquivo é aberto no seu próprio computador para montar o painel.'),
     ('Posso usar nas reuniões com clientes?', 'Sim. O modo apresentação gera slides em tela cheia com capa, indicadores, evolução e composição, e o resumo dos achados pode ser copiado para e-mail ou WhatsApp.'),
-    ('Como faço a compra?', 'Clique em comprar e fale com a gente pelo WhatsApp. Respondemos com a forma de pagamento, o acesso e as instruções de uso.'),
+    ('Como faço a compra?', 'Clique em comprar, preencha seus dados no checkout seguro e pague com Pix pelo Mercado Pago. Assim que o pagamento é aprovado, o acesso é liberado na tela e enviado para o seu e-mail.'),
 ]
 
 
 def labdata():
-    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Sua próxima reunião começa <em class="g">com o painel pronto</em></h2><p>De R$ 497 por R$ 97 no lançamento.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="https://wa.me/5511997546685?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20quero%20comprar%20o%20CProject%20Lab%20Data%20por%20R%24%2097." target="_blank" rel="noopener" data-origem="fim" data-plano="Lab Data">Quero o Lab Data por R$ 97</a></div></div></section>'
+    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Sua próxima reunião começa <em class="g">com o painel pronto</em></h2><p>De R$ 497 por R$ 97 no lançamento.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=lab-data" data-origem="fim" data-plano="Lab Data">Quero o Lab Data por R$ 97</a></div></div></section>'
     return parte('lab-data.html') + faq(FAQ_LABDATA) + fim
 
 

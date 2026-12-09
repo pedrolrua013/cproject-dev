@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout seguro · CProject Lab</title>
+<meta name="description" content="Pagamento seguro por Pix dos produtos digitais da CProject Lab.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1D131E">
+<link rel="icon" href="/favicon.ico?v=17" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg?v=17">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=17">
+<link rel="preload" href="/assets/fonts/saira-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=23">
+<link rel="stylesheet" href="/assets/checkout.css?v=1">
+<script src="/assets/checkout.js?v=1" defer></script>
+</head>
+<body class="ck">
+<header class="ck-top"><div class="in">
+  <a class="logo" href="/" aria-label="CProject Lab, página inicial"><img src="/assets/brand/logo.svg" width="134" height="47" alt="CProject Lab"></a>
+  <span class="ck-seg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="3" fill="currentColor"/></svg>Checkout seguro</span>
+</div></header>
+
+<main id="conteudo" class="ck-main"><div class="in ck-grid">
+
+  <aside class="ck-sum" aria-labelledby="t-sum">
+    <div class="ck-card">
+      <span class="ck-eb" id="t-sum">Você está comprando</span>
+      <div class="ck-prod"><img id="p-img" src="" alt="" width="160" height="90" hidden><div><h1 id="p-tit">Carregando...</h1><p id="p-desc"></p></div></div>
+      <ul class="ck-itens" id="p-itens"></ul>
+      <div class="ck-tot"><div><span>Total a pagar</span><small>Pagamento único</small></div><div class="ck-val"><s id="p-de"></s><b id="p-val">R$ —</b></div></div>
+      <p class="ck-eco" id="p-eco" hidden></p>
+    </div>
+    <ul class="ck-trust" aria-label="Segurança">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ambiente seguro</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>SSL criptografado</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Dados protegidos (LGPD)</li>
+    </ul>
+  </aside>
+
+  <section class="ck-pay" aria-labelledby="t-pay">
+    <!-- etapa 1: dados -->
+    <div class="ck-card ck-step" data-etapa="dados">
+      <h2 id="t-pay" class="ck-h">Pagamento</h2>
+      <div class="ck-met" role="radiogroup" aria-label="Forma de pagamento">
+        <div class="ck-pix" role="radio" aria-checked="true" tabindex="0">
+          <span class="ck-pix-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5 15.5 12 12 15.5 8.5 12z" fill="currentColor"/></svg></span>
+          <span><b>Pix</b><small>Aprovação na hora. Acesso liberado assim que o pagamento cai.</small></span>
+          <span class="ck-ok" aria-hidden="true"></span>
+        </div>
+        <p class="ck-mp">Pagamento processado pelo <b>Mercado Pago</b></p>
+      </div>
+
+      <form id="ck-f" novalidate aria-label="Seus dados">
+        <div class="ck-tipo" role="radiogroup" aria-label="Tipo de comprador">
+          <label><input type="radio" name="tipo" value="pf" checked><span>Pessoa física</span></label>
+          <label><input type="radio" name="tipo" value="pj"><span>Pessoa jurídica</span></label>
+        </div>
+        <div class="fl w"><label for="c-nome" data-pf="Nome completo" data-pj="Razão social">Nome completo</label><input id="c-nome" name="nome" autocomplete="name" maxlength="120" required></div>
+        <div class="fl"><label for="c-doc" data-pf="CPF" data-pj="CNPJ">CPF</label><input id="c-doc" name="doc" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="000.000.000-00" required></div>
+        <div class="fl"><label for="c-wpp">WhatsApp</label><input id="c-wpp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(13) 90000-0000" required></div>
+        <div class="fl w"><label for="c-mail">E-mail para receber o acesso</label><input id="c-mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="voce@empresa.com.br" required></div>
+        <div class="hp" aria-hidden="true"><label for="c-site">Site</label><input id="c-site" name="site" tabindex="-1" autocomplete="off"></div>
+        <button class="btn ck-go" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" fill="currentColor"/></svg>Gerar QR Code Pix</button>
+        <p class="fmsg" role="status" aria-live="polite"></p>
+        <p class="ck-lg">Ao continuar você concorda com a <a href="/politica-de-privacidade/">política de privacidade</a>. A confirmação chega por e-mail.</p>
+      </form>
+
+      <div class="ck-conf" id="ck-conf" hidden role="dialog" aria-modal="false" aria-labelledby="t-conf">
+        <span class="ck-conf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <h3 id="t-conf">Confirme seu e-mail</h3>
+        <p>O acesso ao produto será enviado para:</p>
+        <strong id="ck-conf-mail">—</strong>
+        <div class="ck-conf-b"><button class="btn o" type="button" data-conf="corrigir">Corrigir</button><button class="btn" type="button" data-conf="ok">Confirmar e gerar Pix</button></div>
+      </div>
+
+      <div class="ck-off" id="ck-off" hidden>
+        <p>O pagamento online está em configuração. Finalize sua compra pelo WhatsApp e enviamos o Pix na hora.</p>
+        <a class="btn" id="ck-wa" href="https://wa.me/5511997546685" target="_blank" rel="noopener">Comprar pelo WhatsApp</a>
+      </div>
+    </div>
+
+    <!-- etapa 2: pix -->
+    <div class="ck-card ck-step" data-etapa="pix" hidden>
+      <div class="ck-pix-hd"><span class="ck-dot" aria-hidden="true"></span><h2 class="ck-h">QR Code gerado!</h2><span class="ck-tm" aria-label="Tempo para pagar">Expira em <b id="ck-tm">30:00</b></span></div>
+      <div class="ck-qr-w">
+        <div class="ck-qr"><img id="ck-qr" alt="QR Code Pix para pagamento" width="260" height="260"></div>
+        <ol class="ck-how">
+          <li>Abra o app do seu banco e escolha <b>Pix</b>.</li>
+          <li>Escolha <b>pagar com QR Code</b> e aponte a câmera, ou use <b>Pix Copia e Cola</b>.</li>
+          <li>Confira o valor de <b id="ck-val2">R$ —</b> e confirme.</li>
+        </ol>
+      </div>
+      <label class="ck-cc-l" for="ck-cc">Ou copie o código</label>
+      <div class="ck-cc"><input id="ck-cc" readonly><button class="btn" type="button" id="ck-copy">Copiar</button></div>
+      <p class="ck-wait" role="status" aria-live="polite"><span class="ck-spin" aria-hidden="true"></span><span id="ck-st">Aguardando confirmação do pagamento...</span></p>
+      <div class="ck-pix-ft"><button class="ck-lnk" type="button" id="ck-ja">Já paguei, verificar agora</button><button class="ck-lnk" type="button" id="ck-novo">Alterar dados</button></div>
+    </div>
+
+    <!-- etapa 3: aprovado -->
+    <div class="ck-card ck-step ck-done" data-etapa="ok" hidden tabindex="-1">
+      <svg class="ck-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="m15 27 7 7 15-16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2 class="ck-h">Pagamento aprovado!</h2>
+      <p>Obrigado pela compra. Enviamos o acesso para <b id="ck-ok-mail"></b>.</p>
+      <a class="btn" id="ck-acesso" href="#" target="_blank" rel="noopener" hidden>Acessar agora</a>
+      <p class="ck-ok-n" id="ck-ok-n">Não recebeu? Fale com a gente pelo <a href="https://wa.me/5511997546685" target="_blank" rel="noopener">WhatsApp</a>.</p>
+    </div>
+
+    <!-- expirado -->
+    <div class="ck-card ck-step ck-done" data-etapa="exp" hidden>
+      <h2 class="ck-h">O código Pix expirou</h2>
+      <p>Por segurança, cada código vale por 30 minutos. Gere um novo para concluir a compra.</p>
+      <button class="btn" type="button" id="ck-regera">Gerar novo código</button>
+    </div>
+  </section>
+
+</div></main>
+<footer class="ck-ft"><div class="in"><span>© 2026 CProject Lab</span><a href="/politica-de-privacidade/">Política de privacidade</a><a href="mailto:contato@cproject.com.br">contato@cproject.com.br</a></div></footer>
+</body>
+</html>

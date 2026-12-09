@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /checkout/
 
 Sitemap: https://cproject.com.br/sitemap.xml
