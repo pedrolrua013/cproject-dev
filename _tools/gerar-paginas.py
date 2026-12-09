@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '38'
+VERSAO = '39'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -58,8 +58,9 @@ LINHAS = [
 def cabecalho(atual):
     def cur(p):
         return ' aria-current="page"' if p == atual else ''
-    sub = ''.join(f'<li><a href="{p}"{cur(p)}>{icone(s, "ic-s")}{n}</a></li>' for p, n, s, *_ in LINHAS)
-    sol = ' aria-current="true"' if atual in [l[0] for l in LINHAS] else ''
+    menu = LINHAS + [('/lab-data/', 'Lab Data', 'barra')]
+    sub = ''.join(f'<li><a href="{p}"{cur(p)}>{icone(s, "ic-s")}{n}</a></li>' for p, n, s, *_ in menu)
+    sol = ' aria-current="true"' if atual in [l[0] for l in menu] else ''
     return f'''<a class="skip" href="#conteudo">Pular para o conteúdo</a><header class="nav" id="topo">
   <div class="in">
     <a class="logo" href="/" aria-label="CProject Lab, página inicial"><img src="/assets/brand/logo.svg" width="134" height="47" alt="CProject Lab"></a>
@@ -71,7 +72,7 @@ def cabecalho(atual):
 
 
 def rodape():
-    sol = ''.join(f'<li><a href="{p}">{n}</a></li>' for p, n, *_ in LINHAS)
+    sol = ''.join(f'<li><a href="{p}">{n}</a></li>' for p, n, *_ in LINHAS) + '<li><a href="/lab-data/">Lab Data</a></li>'
     cnpj = f'<span>CNPJ {CNPJ}</span>' if CNPJ else ''
     return f'''<footer>
   <div class="in">

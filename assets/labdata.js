@@ -31,6 +31,31 @@
     new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !fv.paused) fv.pause() }), { threshold: .25 }).observe(film);
   }
 
+  /* amostra grátis: registra o contato e leva ao dashboard de demonstração */
+  const fa = $('[data-ld-amostra]');
+  if (fa) {
+    const destino = fa.dataset.ldAmostra, bt = $('button[type=submit]', fa), msg = $('.fmsg', fa);
+    const vai = () => { location.href = destino };
+    const comTempo = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('tempo')), ms))]);
+    fa.addEventListener('submit', async e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(fa)); let ok = true;
+      const regras = { nome: v => v.trim().length > 1, email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), whatsapp: v => v.replace(/\D/g, '').length >= 10 };
+      Object.entries(regras).forEach(([k, f]) => { const c = fa.elements[k], v = f(c.value); c.setAttribute('aria-invalid', String(!v)); if (!v) ok = false });
+      if (!ok) { msg.className = 'fmsg err'; msg.textContent = 'Preencha seu nome, um e-mail válido e um telefone com DDD.'; $('[aria-invalid=true]', fa).focus(); return }
+      bt.disabled = true; msg.className = 'fmsg'; msg.textContent = 'Liberando seu acesso...';
+      try {
+        const r = await comTempo(fetch('/api/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }), 6000).catch(() => null);
+        if (!r || !r.ok) await comTempo(fetch('https://formsubmit.co/ajax/contato@cproject.com.br', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ _subject: `Site · Amostra grátis · Lab Data · ${d.nome}`, _template: 'table', _captcha: 'false', _honey: d.site || '', Interesse: 'Amostra grátis · Lab Data', Nome: d.nome, 'E-mail': d.email, WhatsApp: d.whatsapp }) }), 6000).catch(() => null);
+      } finally {
+        if (window.dataLayer) dataLayer.push({ event: 'generate_lead', interesse: 'Amostra grátis · Lab Data' });
+        if (window.va) window.va('event', { name: 'lead', data: { interesse: 'amostra-lab-data' } });
+        msg.textContent = 'Pronto! Abrindo o dashboard...'; setTimeout(vai, 400);
+      }
+    });
+  }
+
   /* contadores dos chips */
   $$('[data-ld-n]').forEach(el => {
     const alvo = +el.dataset.ldN, f = el.dataset.ldF, fmt = n => f === 'pct' ? '+' + n.toFixed(1).replace('.', ',') + '%' : f === 'dec' ? n.toFixed(1).replace('.', ',') : String(Math.round(n));

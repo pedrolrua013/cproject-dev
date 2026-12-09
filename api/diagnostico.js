@@ -7,7 +7,7 @@
 const tls = require('tls');
 const net = require('net');
 
-const LIMITES = {interesse: 80, nome: 120, empresa: 120, segmento: 80, whatsapp: 20, busca: 2000};
+const LIMITES = {interesse: 80, nome: 120, empresa: 120, segmento: 80, whatsapp: 20, email: 160, busca: 2000};
 const limpa = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 const b64 = s => Buffer.from(s, 'utf8').toString('base64');
 
@@ -69,7 +69,10 @@ module.exports = async (req, res) => {
 
   const d = Object.fromEntries(Object.entries(LIMITES).map(([k, max]) => [k, limpa(b[k], max)]));
   const digitos = d.whatsapp.replace(/\D/g, '');
-  if (d.nome.length < 2 || d.empresa.length < 2 || !d.segmento || digitos.length < 10 || d.busca.length < 2) {
+  const amostra = d.interesse.startsWith('Amostra');
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email);
+  if (amostra ? (d.nome.length < 2 || !emailOk || digitos.length < 10)
+    : (d.nome.length < 2 || d.empresa.length < 2 || !d.segmento || digitos.length < 10 || d.busca.length < 2)) {
     return res.status(422).json({ok: false, erro: 'campos'});
   }
   const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
@@ -80,7 +83,11 @@ module.exports = async (req, res) => {
 
   const port = Number(process.env.SMTP_PORT || 465);
   const wa = 'https://wa.me/55' + digitos.replace(/^55(?=\d{10,11}$)/, '');
-  const texto = [
+  const texto = amostra ? [
+    'Nova amostra grátis do Lab Data pelo site:', '',
+    `Nome: ${d.nome}`, `E-mail: ${d.email}`, `WhatsApp: ${d.whatsapp} (${wa})`, '',
+    'A pessoa foi levada para o dashboard de demonstração.',
+  ].join('\n') : [
     'Novo contato pelo site:', '',
     `Interesse: ${d.interesse || 'Consultoria gratuita'}`,
     `Nome: ${d.nome}`, `Empresa: ${d.empresa}`, `Segmento: ${d.segmento}`, `WhatsApp: ${d.whatsapp} (${wa})`, '',
@@ -92,7 +99,7 @@ module.exports = async (req, res) => {
       host: process.env.SMTP_HOST || 'smtp.hostinger.com', port, secure: port === 465, user, pass,
       from: `"Site CProject Lab" <${user}>`,
       to: process.env.CONTACT_TO || 'contato@cproject.com.br',
-      subject: `Site · ${d.interesse || 'Consultoria gratuita'} · ${d.empresa}`.replace(/[\r\n]/g, ' '),
+      subject: `Site · ${d.interesse || 'Consultoria gratuita'} · ${d.empresa || d.nome}`.replace(/[\r\n]/g, ' '),
       text: texto,
     });
     return res.status(200).json({ok: true});
