@@ -32,6 +32,14 @@ function situacao(o) {
   return 'pending';
 }
 
+// Link de entrega de um produto aprovado: modelos de planilha saem pela /api/template, que confere a order de novo.
+const SITE = process.env.SITE_URL || 'https://cproject.com.br';
+function entregaDe(prod, orderId) {
+  if (!prod) return null;
+  if (prod.arquivo) return `${SITE}/api/template?o=${encodeURIComponent(orderId)}`;
+  return process.env[prod.entregaEnv] || prod.entrega || null;
+}
+
 // Resumo público de uma order: nunca devolve dados do comprador.
 function resumo(o) {
   const [slug] = String(o.external_reference || '').split('_');
@@ -39,7 +47,7 @@ function resumo(o) {
   const status = situacao(o);
   return {
     id: o.id, status, produto: slug, valor: Number(o.total_amount),
-    entrega: status === 'approved' && prod ? (process.env[prod.entregaEnv] || prod.entrega || null) : null,
+    entrega: status === 'approved' ? entregaDe(prod, o.id) : null,
   };
 }
 
@@ -64,4 +72,4 @@ function emailDaRef(ref) {
   const i = String(ref || '').indexOf('__');
   return i < 0 ? '' : decodificaEmail(ref.slice(i + 2));
 }
-module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, PRODUTOS};
+module.exports = {mp, token, entregaDe, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, PRODUTOS};

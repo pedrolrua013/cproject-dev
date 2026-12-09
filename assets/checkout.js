@@ -1,5 +1,6 @@
 /* CProject Lab · checkout Pix (Mercado Pago). O valor vem sempre do servidor (/api/pix). */
 (() => {
+  if (!document.getElementById('ck-f')) return; // o script também é carregado nas páginas de venda: só roda no checkout
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const slug = new URLSearchParams(location.search).get('p') || 'lab-data';
@@ -157,7 +158,7 @@
     clearTimeout(poll); clearInterval(relogio);
     $('#ck-ok-mail').textContent = pedido.email;
     const a = $('#ck-acesso');
-    if (j.entrega) { a.href = j.entrega; a.textContent = `Acessar o ${produto ? produto.titulo : 'produto'}`; a.hidden = false; }
+    if (j.entrega) { a.href = j.entrega; a.textContent = produto && produto.tipo === 'modelo' ? 'Baixar a planilha' : `Acessar o ${produto ? produto.titulo : 'produto'}`; a.hidden = false; }
     if (!pedido.ok) dataLayer.push({ event: 'purchase', transaction_id: String(pedido.id), currency: 'BRL', value: j.valor, items: [{ item_id: slug, item_name: produto && produto.titulo, price: j.valor }] });
     pedido.ok = true; guarda.set(pedido);
     etapa('ok'); $('.ck-step[data-etapa=ok]').focus({ preventScroll: true });

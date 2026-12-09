@@ -104,6 +104,11 @@
   ],
   "redirects": [
     {
+      "source": "/api/_arquivos/:path*",
+      "destination": "/lab-data/#modelos",
+      "permanent": false
+    },
+    {
       "source": "/sites-e-apps",
       "destination": "/sites-e-landing-pages/",
       "permanent": true
@@ -173,5 +178,10 @@
       "destination": "/intelligence/",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/template.js": {
+      "includeFiles": "api/_arquivos/**"
+    }
+  }
 }

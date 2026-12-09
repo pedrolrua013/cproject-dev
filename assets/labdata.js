@@ -107,3 +107,67 @@
     c.addEventListener('pointerleave', () => { c.classList.remove('t'); c.style.setProperty('--ty2', '0deg'); c.style.setProperty('--tx2', '0deg') });
   });
 })();
+
+/* CProject Lab Data · modelos prontos: filtro, download dos gratuitos com captura do contato */
+(() => {
+  const sec = document.getElementById('modelos'); if (!sec) return;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  window.dataLayer = window.dataLayer || [];
+
+  /* filtro grátis / completos */
+  const pack = $('[data-md-pack]', sec);
+  $$('[data-md-f]', sec).forEach(b => b.addEventListener('click', () => {
+    const f = b.dataset.mdF;
+    $$('[data-md-f]', sec).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $$('.md-card', sec).forEach(c => { c.hidden = f !== 'todos' && c.dataset.mdTipo !== f });
+    if (pack) pack.hidden = f === 'gratis';
+  }));
+
+  /* download dos gratuitos */
+  const dlg = $('#md-dlg'), fm = $('[data-md-form]', dlg), ok = $('[data-md-ok]', dlg), msg = $('.fmsg', fm), bt = $('button[type=submit]', fm);
+  if (!dlg || !fm) return;
+  const CHAVE = 'cp-lead';
+  const lead = { get: () => { try { return JSON.parse(localStorage.getItem(CHAVE)) } catch { return null } }, set: v => { try { localStorage.setItem(CHAVE, JSON.stringify(v)) } catch {} } };
+  const comTempo = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('tempo')), ms))]);
+  let atual = null;
+
+  const abre = () => { if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal() } else dlg.setAttribute('open', '') };
+  const fecha = () => { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open') };
+  const baixa = () => {
+    const a = document.createElement('a'); a.href = atual.arq; a.download = atual.arq.split('/').pop(); document.body.append(a); a.click(); a.remove();
+    $('[data-md-link]', ok).href = atual.arq;
+    fm.hidden = true; ok.hidden = false; abre(); $('h3', ok).focus?.();
+    dataLayer.push({ event: 'file_download', file_name: a.download, modelo: atual.nome });
+    if (window.va) window.va('event', { name: 'download_modelo', data: { modelo: atual.nome } });
+  };
+  const registra = d => comTempo(fetch('/api/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }), 6000).catch(() => null)
+    .then(r => (r && r.ok) ? r : comTempo(fetch('https://formsubmit.co/ajax/contato@cproject.com.br', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: `Site · ${d.interesse} · ${d.nome}`, _template: 'table', _captcha: 'false', _honey: d.site || '', Interesse: d.interesse, Nome: d.nome, 'E-mail': d.email, WhatsApp: d.whatsapp }) }), 6000).catch(() => null));
+
+  $$('[data-md-gratis]', sec).forEach(b => b.addEventListener('click', () => {
+    atual = { arq: b.dataset.mdGratis, nome: b.dataset.mdNome };
+    fm.elements.interesse.value = 'Modelo grátis · ' + atual.nome;
+    $('[data-md-titulo]', dlg).textContent = atual.nome;
+    const l = lead.get();
+    if (l && l.email) { registra({ ...l, interesse: fm.elements.interesse.value }); baixa(); return; }
+    fm.hidden = false; ok.hidden = true; msg.className = 'fmsg'; msg.textContent = ''; bt.disabled = false;
+    abre(); setTimeout(() => fm.elements.nome.focus(), 50);
+  }));
+
+  fm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(fm)); let valido = true;
+    const regras = { nome: v => v.trim().length > 1, email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), whatsapp: v => v.replace(/\D/g, '').length >= 10 };
+    Object.entries(regras).forEach(([k, f]) => { const c = fm.elements[k], v = f(c.value); c.setAttribute('aria-invalid', String(!v)); if (!v) valido = false });
+    if (!valido) { msg.className = 'fmsg err'; msg.textContent = 'Preencha seu nome, um e-mail válido e um telefone com DDD.'; $('[aria-invalid=true]', fm).focus(); return }
+    bt.disabled = true; msg.className = 'fmsg'; msg.textContent = 'Preparando o download...';
+    await registra(d);
+    if (!d.site) lead.set({ nome: d.nome, email: d.email, whatsapp: d.whatsapp });
+    dataLayer.push({ event: 'generate_lead', interesse: d.interesse });
+    if (window.va) window.va('event', { name: 'lead', data: { interesse: 'modelo-gratis' } });
+    bt.disabled = false; baixa();
+  });
+
+  $$('[data-md-fechar]', dlg).forEach(b => b.addEventListener('click', fecha));
+  dlg.addEventListener('click', e => { if (e.target === dlg) fecha() });
+})();

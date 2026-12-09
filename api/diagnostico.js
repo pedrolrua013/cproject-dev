@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
 
   const d = Object.fromEntries(Object.entries(LIMITES).map(([k, max]) => [k, limpa(b[k], max)]));
   const digitos = d.whatsapp.replace(/\D/g, '');
-  const amostra = d.interesse.startsWith('Amostra');
+  const amostra = d.interesse.startsWith('Amostra') || d.interesse.startsWith('Modelo grátis');
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email);
   if (amostra ? (d.nome.length < 2 || !emailOk || digitos.length < 10)
     : (d.nome.length < 2 || d.empresa.length < 2 || !d.segmento || digitos.length < 10 || d.busca.length < 2)) {
@@ -37,9 +37,9 @@ module.exports = async (req, res) => {
   const port = Number(process.env.SMTP_PORT || 465);
   const wa = 'https://wa.me/55' + digitos.replace(/^55(?=\d{10,11}$)/, '');
   const texto = amostra ? [
-    'Nova amostra grátis do Lab Data pelo site:', '',
+    d.interesse.startsWith('Modelo') ? 'Novo download de modelo grátis pelo site:' : 'Nova amostra grátis do Lab Data pelo site:', '',
     `Nome: ${d.nome}`, `E-mail: ${d.email}`, `WhatsApp: ${d.whatsapp} (${wa})`, '',
-    'A pessoa foi levada para o dashboard de demonstração.',
+    d.interesse.startsWith('Modelo') ? `Baixou: ${d.interesse.replace('Modelo grátis · ', '')}` : 'A pessoa foi levada para o dashboard de demonstração.',
   ].join('\n') : [
     'Novo contato pelo site:', '',
     `Interesse: ${d.interesse || 'Consultoria gratuita'}`,

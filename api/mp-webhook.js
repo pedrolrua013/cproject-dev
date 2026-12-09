@@ -1,7 +1,7 @@
 // Notificações do Mercado Pago. Quando um Pix do checkout é aprovado, envia o acesso ao comprador e avisa a CProject.
 // Evento: Order (Mercado Pago). Opcional: MP_WEBHOOK_SECRET (assinatura secreta em Suas integrações > Webhooks) para validar a origem.
 const crypto = require('crypto');
-const {mp, token, situacao, idOk, emailDaRef, PRODUTOS} = require('./_mp');
+const {mp, token, situacao, idOk, emailDaRef, entregaDe, PRODUTOS} = require('./_mp');
 const {enviar} = require('./_smtp');
 
 const brl = v => Number(v).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
@@ -38,18 +38,23 @@ module.exports = async (req, res) => {
     if (!prod || situacao(p) !== 'approved') return res.status(200).json({ok: true});
     const email = (p.payer && p.payer.email) || emailDaRef(p.external_reference);
     const nome = [p.payer && p.payer.first_name, p.payer && p.payer.last_name].filter(Boolean).join(' ');
-    const link = process.env[prod.entregaEnv] || prod.entrega || '';
+    const link = entregaDe(prod, p.id) || '';
+    const modelo = prod.tipo === 'modelo';
     const tarefas = [enviar({subject: `Venda aprovada · ${prod.titulo} · ${brl(p.total_amount)} · ${nome || email || p.id}`, replyTo: email, text: [
       'Pix aprovado no checkout:', '', `Produto: ${prod.titulo}`, `Valor: ${brl(p.total_amount)}`, `Nome: ${nome || 've o e-mail "Pix gerado"'}`, `E-mail: ${email || 'não identificado (enviar acesso manualmente)'}`,
       'WhatsApp: veja o e-mail "Pix gerado" desta mesma order', `Order: ${p.id}`, link ? `Acesso enviado: ${link}` : 'ATENÇÃO: link de acesso não configurado (enviar manualmente).',
     ].join('\n')})];
     const ola = nome ? `Olá, ${esc(nome.split(' ')[0])}.` : 'Olá!';
-    if (email) tarefas.push(enviar({to: email, replyTo: process.env.CONTACT_TO || 'contato@cproject.com.br', subject: `Seu acesso ao ${prod.titulo} está liberado`, html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1D131E;line-height:1.55">
+    const texto = modelo
+      ? `Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu arquivo já está liberado: clique no botão abaixo para baixar a planilha. Ela abre no Excel e no Google Sheets, e a aba Como usar explica o passo a passo.`
+      : `Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu acesso já está liberado: é só clicar no botão abaixo e carregar a sua planilha.`;
+    const extra = modelo ? '<p style="margin:0 0 12px;font-size:14px;color:#555">Quer transformar a planilha preenchida em painel com achados escritos e modo apresentação? Conheça o Lab Data: https://cproject.com.br/lab-data/</p>' : '';
+    if (email) tarefas.push(enviar({to: email, replyTo: process.env.CONTACT_TO || 'contato@cproject.com.br', subject: modelo ? `Seu ${prod.titulo} está pronto para baixar` : `Seu acesso ao ${prod.titulo} está liberado`, html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1D131E;line-height:1.55">
 <h2 style="margin:0 0 12px;color:#3B286F">Pagamento confirmado!</h2>
-<p style="margin:0 0 12px">${ola} Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu acesso já está liberado: é só clicar no botão abaixo e carregar a sua planilha.</p>
-<p style="margin:20px 0"><a href="${esc(link)}" style="display:inline-block;background:#3B286F;color:#ffffff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold">Acessar o dashboard</a></p>
+<p style="margin:0 0 12px">${ola} ${texto}</p>
+<p style="margin:20px 0"><a href="${esc(link)}" style="display:inline-block;background:#3B286F;color:#ffffff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold">${modelo ? 'Baixar a planilha' : 'Acessar o dashboard'}</a></p>
 <p style="margin:0 0 12px;font-size:14px;color:#555">Guarde este e-mail ou salve o link nos favoritos: ${esc(link)}</p>
-<p style="margin:0 0 12px;font-size:14px;color:#555">Ficou com alguma dúvida? Responda este e-mail ou chame no WhatsApp +55 (11) 99754-6685.</p>
+${extra}<p style="margin:0 0 12px;font-size:14px;color:#555">Ficou com alguma dúvida? Responda este e-mail ou chame no WhatsApp +55 (11) 99754-6685.</p>
 <p style="margin:16px 0 0">Equipe CProject Lab</p></div>`}));
     const r = await Promise.allSettled(tarefas);
     r.forEach((x, i) => { if (x.status === 'rejected') console.error('mp-webhook: e-mail', i ? 'comprador' : 'aviso', 'falhou:', x.reason && x.reason.message); });

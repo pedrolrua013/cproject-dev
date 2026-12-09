@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '40'
+VERSAO = '41'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -493,13 +493,107 @@ FAQ_LABDATA = [
     ('Funciona com qualquer planilha?', 'Funciona com planilhas em formato de tabela, com uma linha por registro e os nomes das colunas na primeira linha. O Lab Data reconhece sozinho datas, valores, categorias, status e identificadores, e você pode corrigir o tipo de uma coluna se precisar.'),
     ('Meus dados ficam seguros?', 'A leitura da planilha acontece no seu navegador: o arquivo é aberto no seu próprio computador para montar o painel.'),
     ('Posso usar nas reuniões com clientes?', 'Sim. O modo apresentação gera slides em tela cheia com capa, indicadores, evolução e composição, e o resumo dos achados pode ser copiado para e-mail ou WhatsApp.'),
+    ('Os modelos de planilha funcionam no Google Sheets?', 'Sim. Os modelos são arquivos .xlsx que abrem no Excel e no Google Sheets (Arquivo > Importar). Cada um traz dados de exemplo, um painel com fórmulas e gráficos e a aba Como usar com o passo a passo.'),
+    ('Como recebo um modelo pago?', 'Você paga com Pix no checkout seguro e o botão de download aparece na tela assim que o pagamento é aprovado. O mesmo link chega no seu e-mail. Os gratuitos são baixados na hora, depois de informar seu contato.'),
     ('Como faço a compra?', 'Clique em comprar, preencha seus dados no checkout seguro e pague com Pix pelo Mercado Pago. Assim que o pagamento é aprovado, o acesso é liberado na tela e enviado para o seu e-mail.'),
 ]
 
 
+MODELOS = [
+    # arquivo (grátis) ou slug do checkout (pago), área, título, descrição, itens, preço (0 = grátis), prévia
+    ('fluxo-de-caixa-v1.xlsx', 'Financeiro', 'Fluxo de caixa simples', 'Entradas, saídas e saldo mês a mês, com as categorias que mais pesam no caixa.',
+     ['Saldo mensal e acumulado', 'Contas previstas a pagar', 'Saídas por categoria'], 0, 'bars'),
+    ('leads-e-funil-v1.xlsx', 'Comercial', 'Leads e funil de vendas', 'Cada contato, a etapa da negociação e quais origens trazem mais vendas.',
+     ['Funil por etapa', 'Conversão por origem e responsável', 'Evolução mês a mês'], 0, 'funnel'),
+    ('agenda-e-retorno-de-pacientes-v1.xlsx', 'Clínicas e consultórios', 'Agenda e retorno de pacientes', 'Atendimentos, faltas, faturamento por profissional e os retornos que precisam ser chamados.',
+     ['Taxa de faltas', 'Faturamento por profissional e procedimento', 'Retornos vencidos e próximos'], 0, 'line'),
+    ('comissao-de-profissionais-v1.xlsx', 'Salões e barbearias', 'Comissão de profissionais', 'O fechamento do mês pronto: quanto cada profissional faturou e quanto recebe.',
+     ['Comissão por profissional', 'Faturamento por serviço', 'Formas de pagamento'], 0, 'cols'),
+    ('modelo-vendas-metas', 'Comercial', 'Controle de vendas e metas', 'Faturamento, ticket médio e o ranking de vendedores contra a meta do mês.',
+     ['Vendedores x meta', 'Produtos e canais', 'Meta x realizado no ano'], 47, 'cols'),
+    ('modelo-trafego-pago', 'Marketing', 'Dashboard de tráfego pago', 'Meta Ads e Google Ads num painel só, com custo por lead, custo por venda e ROAS.',
+     ['CTR, CPC e CPM', 'Por plataforma e campanha', 'Investimento x receita no ano'], 47, 'line'),
+    ('modelo-dre', 'Financeiro', 'DRE gerencial', 'O resultado do negócio mês a mês, da receita bruta ao lucro líquido.',
+     ['Margem de contribuição', 'Ponto de equilíbrio', 'Análise vertical do ano'], 67, 'bars'),
+    ('modelo-marketplace', 'Marketplaces', 'Rentabilidade de marketplace', 'Lucro real no Mercado Livre e na Shopee depois de tarifa, frete, ads, custo e imposto.',
+     ['Lucro por marketplace', 'Curva ABC automática', 'Margem por produto'], 67, 'abc'),
+]
+
+DIALOGO_MODELO = '''<dialog class="md-dlg" id="md-dlg" aria-labelledby="md-dlg-t">
+<button class="md-x" type="button" data-md-fechar aria-label="Fechar">&times;</button>
+<form class="fm md-f" novalidate data-md-form>
+<span class="eb">Modelo grátis</span><h3 id="md-dlg-t">Baixar <span data-md-titulo></span></h3>
+<p class="md-f-p">Deixe seu contato e o download começa na hora. A planilha vem com dados de exemplo e o passo a passo na aba Como usar.</p>
+<input type="hidden" name="interesse" value="">
+<div class="fl w"><label for="m-nome">Nome</label><input id="m-nome" name="nome" autocomplete="name" maxlength="120" required></div>
+<div class="fl w"><label for="m-mail">Melhor e-mail</label><input id="m-mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" required placeholder="voce@empresa.com.br"></div>
+<div class="fl w"><label for="m-wpp">Telefone (WhatsApp)</label><input id="m-wpp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(13) 90000-0000"></div>
+<div class="hp" aria-hidden="true"><label for="m-site">Site</label><input id="m-site" name="site" tabindex="-1" autocomplete="off"></div>
+<button class="btn ld-buy" type="submit">Baixar a planilha</button>
+<p class="fmsg" role="status" aria-live="polite"></p>
+<p class="ld-amo-lg">Usamos seus dados só para falar com você sobre os produtos da CProject. Veja a <a href="/politica-de-privacidade/">política de privacidade</a>.</p>
+</form>
+<div class="md-ok" data-md-ok hidden><span class="md-ok-i" aria-hidden="true"></span><h3>Download iniciado</h3><p>Não começou? <a href="#" data-md-link download>Clique aqui para baixar</a>.</p>
+<p class="md-ok-up">Preencheu a planilha? Carregue no <a href="#comprar" data-md-fechar>Lab Data</a> e receba o painel com achados escritos e modo apresentação.</p></div>
+</dialog>'''
+
+
+def previa(tipo):
+    """mini painel ilustrativo do card (desenho, sem dados)."""
+    kp = '<rect x="8" y="8" width="58" height="22" rx="5" class="k"/><rect x="72" y="8" width="58" height="22" rx="5" class="k"/><rect x="136" y="8" width="58" height="22" rx="5" class="k"/>'
+    if tipo == 'bars':
+        hs = [30, 42, 36, 50, 46, 58, 54, 66]
+        g = ''.join(f'<rect x="{14 + i * 22}" y="{104 - h}" width="9" height="{h}" rx="2" class="a"/><rect x="{24 + i * 22}" y="{104 - round(h * .6)}" width="9" height="{round(h * .6)}" rx="2" class="b"/>' for i, h in enumerate(hs))
+    elif tipo == 'cols':
+        hs = [62, 48, 40, 30, 22]
+        g = ''.join(f'<rect x="{18 + i * 36}" y="{104 - h}" width="24" height="{h}" rx="3" class="{"a" if i else "b"}"/>' for i, h in enumerate(hs))
+    elif tipo == 'funnel':
+        ws_ = [176, 140, 104, 70, 40]
+        g = ''.join(f'<rect x="{round(101 - w / 2)}" y="{40 + i * 13}" width="{w}" height="10" rx="3" class="{"b" if i == 4 else "a"}"/>' for i, w in enumerate(ws_))
+    elif tipo == 'line':
+        pts = [(14, 90), (38, 80), (62, 84), (86, 66), (110, 70), (134, 52), (158, 56), (186, 42)]
+        d = 'M' + ' L'.join(f'{x} {y}' for x, y in pts)
+        g = f'<path d="{d} L186 104 L14 104 Z" class="f"/><path d="{d}" class="l"/><circle cx="186" cy="42" r="3" class="d"/>'
+    else:  # curva abc
+        hs = [64, 50, 38, 26, 18, 12, 9, 7]
+        g = ''.join(f'<rect x="{14 + i * 22}" y="{104 - h}" width="16" height="{h}" rx="2" class="{"a" if i < 3 else "c" if i > 4 else "b"}"/>' for i, h in enumerate(hs))
+        g += '<path d="M22 70 L44 56 L66 47 L88 42 L110 39 L132 37 L154 36 L176 35" class="l"/>'
+    return f'<svg class="md-prev" viewBox="0 0 202 112" aria-hidden="true">{kp}{g}</svg>'
+
+
+def modelos():
+    tag_ld = '<span class="md-ld"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Compatível com o Lab Data</span>'
+    cards = []
+    for ref, area, tit, desc, itens, preco, prev in MODELOS:
+        li = ''.join(f'<li>{x}</li>' for x in itens)
+        if preco:
+            selo = f'<span class="md-sel pago">R$ {preco}</span>'
+            cta = f'<a class="btn md-cta" href="/checkout/?p={ref}" data-origem="modelos" data-plano="{tit}">Comprar por R$ {preco}</a>'
+            tipo = 'pago'
+        else:
+            selo = '<span class="md-sel gratis">Grátis</span>'
+            cta = f'<button class="btn o md-cta" type="button" data-md-gratis="/assets/templates/{ref}" data-md-nome="{tit}">Baixar grátis</button>'
+            tipo = 'gratis'
+        cards.append(f'<li class="md-card" data-md-tipo="{tipo}"><div class="md-top">{previa(prev)}{selo}</div><div class="md-body"><span class="md-area">{area}</span><h3>{tit}</h3><p>{desc}</p><ul>{li}</ul>'
+                     f'<div class="md-meta"><span>Excel e Google Sheets</span>{tag_ld}</div>{cta}</div></li>')
+    qt = {'todos': len(MODELOS), 'gratis': sum(1 for m in MODELOS if not m[5]), 'pago': sum(1 for m in MODELOS if m[5])}
+    filtros = ''.join(f'<button type="button" aria-pressed="{"true" if k == "todos" else "false"}" data-md-f="{k}">{n} <small>{qt[k]}</small></button>'
+                      for k, n in [('todos', 'Todos'), ('gratis', 'Grátis'), ('pago', 'Completos')])
+    pacote = ('<div class="md-pack rv" data-md-pack><div><span class="eb">Pacote completo</span><h3>Os 4 modelos completos num arquivo só</h3><p>Vendas e metas, tráfego pago, DRE gerencial e rentabilidade de marketplace, pelo valor de menos de três.</p></div>'
+              '<div class="md-pack-r"><div class="ld-price"><span class="de">de <s>R$ 228</s></span><span class="por"><small>R$</small><b>147</b></span></div>'
+              '<a class="btn ld-buy" href="/checkout/?p=modelo-pacote" data-origem="modelos" data-plano="Pacote de modelos">Comprar o pacote</a><p class="ld-n">Pix no checkout seguro. Download liberado assim que o pagamento é aprovado.</p></div></div>')
+    return (f'<section class="sec md" id="modelos" aria-labelledby="t-md"><div class="in">'
+            f'<div class="hd rv"><span class="eb">Modelos prontos</span><h2 id="t-md">Planilhas com painel pronto para <em class="g">organizar os seus números</em></h2>'
+            f'<p>Baixe os modelos gratuitos ou escolha os completos. Todos abrem no Excel e no Google Sheets e já vêm no formato que o Lab Data lê: preencheu, carregou, o painel aparece.</p></div>'
+            f'<div class="md-fil rv" role="group" aria-label="Filtrar modelos">{filtros}</div>'
+            f'<ul class="md-grid rv">{"".join(cards)}</ul>{pacote}'
+            f'<p class="md-sob rv">Precisa de um painel para o seu processo? <a href="/data/">Montamos sob medida com o CProject Data</a>.</p>'
+            f'</div>{DIALOGO_MODELO}</section>')
+
+
 def labdata():
     fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Sua próxima reunião começa <em class="g">com o painel pronto</em></h2><p>De R$ 497 por R$ 97 no lançamento.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=lab-data" data-origem="fim" data-plano="Lab Data">Quero o Lab Data por R$ 97</a></div></div></section>'
-    return parte('lab-data.html') + faq(FAQ_LABDATA) + fim
+    return parte('lab-data.html') + modelos() + faq(FAQ_LABDATA) + fim
 
 
 PAGINAS = [
