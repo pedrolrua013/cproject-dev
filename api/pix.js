@@ -58,7 +58,10 @@ module.exports = async (req, res) => {
     ].join('\n')}).catch(e => console.error('pix: aviso por e-mail falhou', e.message));
     return res.status(200).json({ok: true, ...resumo(p), expira: new Date(Date.now() + 30 * 60000).toISOString(), qr: t.qr_code, qr64: t.qr_code_base64 || null});
   } catch (e) {
-    console.error('pix: falha ao criar cobrança', e.message, JSON.stringify(e.body || {}).slice(0, 500));
+    const pg = (((e.body || {}).data || {}).transactions || {}).payments || [];
+    console.error('pix: falha ao criar cobrança', e.message, JSON.stringify((e.body || {}).errors || {}).slice(0, 400),
+      'pagamentos:', JSON.stringify(pg.map(x => ({status: x.status, detalhe: x.status_detail, motivo: x.reason || x.error || null}))).slice(0, 600),
+      'email-dominio:', d.email.split('@')[1] || '');
     return res.status(502).json({ok: false, erro: 'mp'});
   }
 };
