@@ -18,6 +18,19 @@
     new IntersectionObserver(es => es.forEach(e => { if (reduz) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause() }), { threshold: .2 }).observe(v);
   }
 
+  /* filme promocional: carrega só no clique, com som e controles */
+  const film = $('[data-ld-film]');
+  if (film) {
+    const fv = $('video', film), bt = $('.ld-film-play', film);
+    bt.addEventListener('click', () => {
+      if (!fv.src) fv.src = innerWidth < 900 ? fv.dataset.ldM : fv.dataset.ldD;
+      fv.controls = true; film.classList.add('on'); fv.play().catch(() => {}); fv.focus({ preventScroll: true });
+      if (window.dataLayer) dataLayer.push({ event: 'video_play', video: 'lab-data-promo' });
+    });
+    fv.addEventListener('ended', () => { film.classList.remove('on'); fv.controls = false; fv.currentTime = 0; fv.load() });
+    new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !fv.paused) fv.pause() }), { threshold: .25 }).observe(film);
+  }
+
   /* contadores dos chips */
   $$('[data-ld-n]').forEach(el => {
     const alvo = +el.dataset.ldN, f = el.dataset.ldF, fmt = n => f === 'pct' ? '+' + n.toFixed(1).replace('.', ',') + '%' : f === 'dec' ? n.toFixed(1).replace('.', ',') : String(Math.round(n));

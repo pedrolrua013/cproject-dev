@@ -132,3 +132,23 @@
   .ld-tv-in{transform:none}
   .ld-b{transform:none}
 }
+
+/* filme promocional */
+.ld-film-s .hd{text-align:center;margin-inline:auto}
+.ld-film{position:relative;margin:clamp(26px,4vh,44px) auto 0;max-width:1180px}
+.ld-film::before{content:"";position:absolute;inset:8% 6% -6%;border-radius:48px;background:radial-gradient(closest-side,rgba(143,114,221,.7),transparent);filter:blur(70px);opacity:.7;z-index:-1}
+.ld-film-f{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;padding:0;background:#120b16 url(/assets/labdata/promo-poster.webp) center/cover;
+  border:1px solid rgba(255,255,255,.2);box-shadow:0 90px 160px -70px rgba(0,0,0,.95),0 0 0 9px rgba(255,255,255,.05),inset 0 1px 0 rgba(255,255,255,.25)}
+.ld-film-f video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent}
+.ld-film-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;border:0;cursor:pointer;color:#fff;font:600 clamp(1rem,.9rem + .4vw,1.2rem)/1 var(--f,inherit);
+  background:radial-gradient(circle at 50% 50%,rgba(18,11,22,.15),rgba(18,11,22,.55));transition:background .4s var(--ease),opacity .4s}
+.ld-film-play .ic{display:grid;place-items:center;width:clamp(64px,7vw,92px);aspect-ratio:1;border-radius:50%;background:var(--gr,#E9F3E4);color:#3B286F;
+  box-shadow:0 0 0 12px rgba(233,243,228,.14),0 24px 60px -10px rgba(0,0,0,.7);transition:transform .45s var(--ease)}
+.ld-film-play .ic svg{width:42%;margin-left:6%}
+.ld-film-play .tx{padding:12px 18px;border-radius:999px;background:rgba(18,11,22,.6);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ld-film-play:hover .ic,.ld-film-play:focus-visible .ic{transform:scale(1.08)}
+.ld-film-play:focus-visible{outline:3px solid var(--gr,#E9F3E4);outline-offset:-6px}
+.ld-film.on .ld-film-play{opacity:0;pointer-events:none}
+.ld-film figcaption{margin-top:14px;text-align:center;font-size:.85rem;color:var(--tx-3)}
+@media (max-width:640px){.ld-film-play .tx{display:none}.ld-film-f{border-radius:16px}}
+@media (prefers-reduced-motion:reduce){.ld-film-play .ic{transition:none}}

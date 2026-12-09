@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '37'
+VERSAO = '38'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -440,7 +440,11 @@ SERVICOS = {
 
 
 def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
-    ld = json.dumps(jsonld(path, nome, faqs), ensure_ascii=False, separators=(',', ':'))
+    jl = jsonld(path, nome, faqs)
+    if path == '/lab-data/':
+        jl['@graph'].append({'@type': 'VideoObject', 'name': 'CProject Lab Data em ação', 'description': 'Em 26 segundos, uma planilha de vendas vira indicadores, gráfico, achados escritos e apresentação no CProject Lab Data.',
+                             'thumbnailUrl': SITE + '/assets/labdata/promo-poster.webp', 'contentUrl': SITE + '/assets/labdata/promo-1920.mp4', 'uploadDate': '2026-12-09', 'duration': 'PT26S', 'inLanguage': 'pt-BR'})
+    ld = json.dumps(jl, ensure_ascii=False, separators=(',', ':'))
     head = re.sub(r'\?v=\d+', '?v=' + VERSAO, parte('head-comum.html'))
     sx = path == '/sites-e-landing-pages/'
     lab = path == '/lab-data/'
