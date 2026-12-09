@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const {mp, token, situacao, idOk, emailDaRef, PRODUTOS} = require('./_mp');
 const {enviar} = require('./_smtp');
+const {linkEntrega} = require('./_licenca');
 
 const brl = v => Number(v).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -38,7 +39,7 @@ module.exports = async (req, res) => {
     if (!prod || situacao(p) !== 'approved') return res.status(200).json({ok: true});
     const email = (p.payer && p.payer.email) || emailDaRef(p.external_reference);
     const nome = [p.payer && p.payer.first_name, p.payer && p.payer.last_name].filter(Boolean).join(' ');
-    const link = process.env[prod.entregaEnv] || prod.entrega || '';
+    const link = linkEntrega(slug, prod, p.id) || '';
     const tarefas = [enviar({subject: `Venda aprovada · ${prod.titulo} · ${brl(p.total_amount)} · ${nome || email || p.id}`, replyTo: email, text: [
       'Pix aprovado no checkout:', '', `Produto: ${prod.titulo}`, `Valor: ${brl(p.total_amount)}`, `Nome: ${nome || 've o e-mail "Pix gerado"'}`, `E-mail: ${email || 'não identificado (enviar acesso manualmente)'}`,
       'WhatsApp: veja o e-mail "Pix gerado" desta mesma order', `Order: ${p.id}`, link ? `Acesso enviado: ${link}` : 'ATENÇÃO: link de acesso não configurado (enviar manualmente).',

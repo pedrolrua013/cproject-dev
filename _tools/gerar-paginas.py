@@ -509,13 +509,13 @@ def labdata():
 
 FAQ_SOBRA = [
     ('Preciso conectar minha conta do banco?', 'Não. O Sobra. não pede senha nem acesso ao seu banco. Você lança os gastos em segundos ou importa o extrato que o próprio banco gera, em OFX ou CSV.'),
-    ('Funciona no celular?', 'Sim. O Sobra. abre no navegador do celular e do computador, e você pode adicioná-lo à tela inicial para usar como um aplicativo.'),
+    ('Funciona no celular?', 'Sim. O Sobra. abre no navegador do celular e do computador, e você pode adicioná-lo à tela inicial para usar como um aplicativo. Abra o seu link de acesso em cada aparelho que for usar.'),
     ('Como o Sobra. calcula quanto posso gastar por dia?', 'Ele soma o que você recebe no mês, desconta contas fixas, faturas, o que vai para as metas e o que já foi gasto no dia a dia, e divide o resto pelos dias que faltam até o fim do mês.'),
     ('Recebo em mais de uma data. Funciona para mim?', 'Funciona. Você cadastra cada recebimento com o seu dia, por exemplo salário no dia 30 e adiantamento no dia 15, e o Sobra. considera os dois.'),
     ('Onde ficam os meus dados?', 'Os lançamentos ficam salvos no próprio aparelho, no navegador que você usa. Você pode fazer backup em arquivo a qualquer momento e restaurar em outro aparelho.'),
     ('Tem mensalidade?', 'Não. O pagamento é único: você paga R$ 97 uma vez e usa sem mensalidade.'),
     ('E se eu não gostar?', 'Você tem 7 dias de garantia. Peça o reembolso pelo WhatsApp ou pelo e-mail contato@cproject.com.br e devolvemos o valor integral.'),
-    ('Como faço a compra?', 'Clique em comprar, preencha seus dados no checkout seguro e pague com Pix pelo Mercado Pago. Assim que o pagamento é aprovado, o acesso é liberado na tela e enviado para o seu e-mail.'),
+    ('Como faço a compra?', 'Clique em comprar, preencha seus dados no checkout seguro e pague com Pix pelo Mercado Pago. Assim que o pagamento é aprovado, o seu link de acesso pessoal aparece na tela e chega no seu e-mail.'),
 ]
 
 

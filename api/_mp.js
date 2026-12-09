@@ -1,6 +1,7 @@
 // Chamadas à API do Mercado Pago e validações compartilhadas do checkout.
 const crypto = require('crypto');
 const PRODUTOS = require('./_produtos');
+const {linkEntrega} = require('./_licenca');
 
 const API = 'https://api.mercadopago.com';
 const token = () => process.env.MP_ACCESS_TOKEN || '';
@@ -39,7 +40,7 @@ function resumo(o) {
   const status = situacao(o);
   return {
     id: o.id, status, produto: slug, valor: Number(o.total_amount),
-    entrega: status === 'approved' && prod ? (process.env[prod.entregaEnv] || prod.entrega || null) : null,
+    entrega: status === 'approved' && prod ? linkEntrega(slug, prod, o.id) : null,
   };
 }
 

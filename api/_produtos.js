@@ -23,6 +23,7 @@ module.exports = {
     voltar: '/sobra/',
     entrega: 'https://sobra-ten-mu.vercel.app/',
     entregaEnv: 'SOBRA_URL',
+    licenca: true, // o link sai assinado (LICENCA_CHAVE) e o app só abre com ele
     proximoPasso: 'cadastrar a sua renda para ver quanto pode gastar por dia',
     botao: 'Abrir o Sobra.',
     itens: ['Quanto pode gastar por dia, atualizado sozinho', 'Cartões, contas fixas, metas e relatórios', 'Assistente e 8 agentes de alerta', 'Pagamento único, sem mensalidade'],

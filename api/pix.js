@@ -1,5 +1,5 @@
 // Checkout Pix: GET ?produto=slug devolve os dados públicos do produto; POST cria a cobrança Pix no Mercado Pago (API de Orders).
-// Variáveis (Vercel > Settings > Environment Variables): MP_ACCESS_TOKEN (obrigatória), LAB_DATA_URL (link de acesso entregue).
+// Variáveis (Vercel > Settings > Environment Variables): MP_ACCESS_TOKEN (obrigatória), LAB_DATA_URL e SOBRA_URL (links de acesso entregues), LICENCA_CHAVE (assina o link do Sobra.).
 const {mp, token, cpfOk, cnpjOk, so, resumo, uuid, referencia, PRODUTOS} = require('./_mp');
 const {enviar} = require('./_smtp');
 
@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') {
     const p = PRODUTOS[String(req.query.produto || '')];
     if (!p) return res.status(404).json({ok: false});
-    const {entregaEnv, entrega, ...pub} = p;
+    const {entregaEnv, entrega, licenca, ...pub} = p;
     return res.status(200).json({ok: true, produto: {slug: req.query.produto, ...pub}, ativo: !!token()});
   }
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ok: false}); }
