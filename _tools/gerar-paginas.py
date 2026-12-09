@@ -16,7 +16,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
 VERSAO = '36'
-HOJE = '2026-11-22'
+HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
 
@@ -408,9 +408,33 @@ def jsonld(path, nome, faqs):
     g = [{'@type': 'WebPage', '@id': SITE + path + '#pagina', 'url': SITE + path, 'name': nome,
           'isPartOf': {'@id': SITE + '/#site'}, 'about': {'@id': SITE + '/#org'}, 'inLanguage': 'pt-BR'},
          {'@type': 'BreadcrumbList', 'itemListElement': trilha}]
+    if path in SERVICOS:
+        tipo, descr, ofertas = SERVICOS[path]
+        sv = {'@type': 'Service', '@id': SITE + path + '#servico', 'name': nome, 'serviceType': tipo, 'description': descr,
+              'url': SITE + path, 'provider': {'@id': SITE + '/#org'}, 'inLanguage': 'pt-BR',
+              'areaServed': [{'@type': 'Place', 'name': 'Baixada Santista, SP'}, {'@type': 'Country', 'name': 'Brasil'}]}
+        if ofertas:
+            sv['hasOfferCatalog'] = {'@type': 'OfferCatalog', 'name': nome, 'itemListElement': [
+                {'@type': 'Offer', 'name': n, 'price': f'{v:.2f}', 'priceCurrency': 'BRL', 'url': SITE + path,
+                 **({'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': f'{v:.2f}', 'priceCurrency': 'BRL', 'unitCode': 'MON'}} if mensal else {})}
+                for n, v, mensal in ofertas]}
+        g[0]['mainEntity'] = {'@id': SITE + path + '#servico'}
+        g.append(sv)
     if faqs:
         g.append(faq_ld(faqs))
     return {'@context': 'https://schema.org', '@graph': g}
+
+
+SERVICOS = {
+    '/consultoria/': ('Consultoria em transformação digital', 'Entrevista inicial gratuita e plano de ação com soluções digitais, prazos e orçamento.', [('Entrevista inicial', 0, False)]),
+    '/sites-e-landing-pages/': ('Criação de sites e landing pages', 'Sites institucionais e landing pages sob medida, com SEO, performance e contato pelo WhatsApp.',
+                                [('Landing Page Hospedada', 297, False), ('Landing Page Personalizada (a partir de)', 1000, False), ('Site Institucional + Painel (a partir de)', 1994, False)]),
+    '/sistemas-lab/': ('Software de gestão por assinatura', 'Sistemas de gestão por nicho: Sorrirmos para clínicas odontológicas e Cortando para barbearias.', None),
+    '/intelligence/': ('Inteligência artificial e automação de processos', 'Packs de IA por profissão, IA sob medida e automações, inclusive pelo WhatsApp.', None),
+    '/growth/': ('Gestão de tráfego pago e marketing de conteúdo', 'Campanhas no Google e nas redes sociais e 12 posts personalizados por mês com templates da marca.',
+                 [('Growth Tráfego', 500, True), ('Growth Conteúdo', 500, True), ('Growth Tráfego + Conteúdo', 750, True)]),
+    '/data/': ('Business intelligence e dashboards', 'Dashboards e BI sob medida, templates por segmento e integração de dados.', None),
+}
 
 
 def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
@@ -428,6 +452,8 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
 <script src="/assets/loader.js?v={VERSAO}"></script>
 <title>{titulo}</title>
 <meta name="description" content="{desc}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="google-site-verification" content="2vNHLOhcScBZVfOb1E5L3fmq1Gl3uFsUojf6T8sinZ4">
 <link rel="canonical" href="{SITE}{path}">
 <meta name="theme-color" content="#1D131E">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="CProject Lab">
@@ -454,26 +480,26 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
 
 
 PAGINAS = [
-    ('/', 'CProject Lab · Soluções digitais para potencializar o seu negócio',
-     'Laboratório que estuda o seu negócio e desenvolve sites, sistemas de gestão, IA, automações e tráfego pago. Consultoria inicial gratuita. Baixada Santista e todo o Brasil.',
+    ('/', 'CProject Lab · Sites, sistemas, IA e tráfego pago',
+     'Criamos sites, landing pages, sistemas de gestão, IA, automações e tráfego pago para o seu negócio. Consultoria gratuita. Baixada Santista e todo o Brasil.',
      'Início', home, 'home', None),
-    ('/consultoria/', 'CProject Consulting · Consultoria gratuita · CProject Lab',
-     'Entrevista inicial gratuita para entender o seu negócio e um plano de ação com as soluções certas e o orçamento.',
+    ('/consultoria/', 'Consultoria digital gratuita para o seu negócio · CProject',
+     'Entrevista inicial gratuita para entender o seu negócio e montar um plano de ação com as soluções digitais certas, prazos e orçamento. Sem compromisso.',
      'CProject Consulting', consultoria, 'consultoria', FAQ_CONSULTORIA),
-    ('/sites-e-landing-pages/', 'Sites e landing pages · CProject Lab',
-     'Sites institucionais e landing pages rápidos no celular, bem posicionados no Google e com contato direto pelo WhatsApp.',
+    ('/sites-e-landing-pages/', 'Criação de sites e landing pages · CProject Lab',
+     'Criação de sites institucionais e landing pages sob medida: rápidos no celular, com SEO, painel admin e contato pelo WhatsApp. A partir de 2x de R$ 500.',
      'Sites e landing pages', lambda: produto('/sites-e-landing-pages/'), 'sites', PRODUTOS['/sites-e-landing-pages/']['faq']),
-    ('/sistemas-lab/', 'Sistemas Lab · Sistemas de gestão por nicho · CProject Lab',
+    ('/sistemas-lab/', 'Sistemas de gestão para clínicas e barbearias · CProject',
      'Sistemas de gestão personalizados para nichos específicos, por assinatura: Sorrirmos para clínicas odontológicas e Cortando para barbearias.',
      'Sistemas Lab', lambda: produto('/sistemas-lab/'), 'sistemas-lab', PRODUTOS['/sistemas-lab/']['faq']),
-    ('/intelligence/', 'CProject Intelligence · Packs de IA e automações · CProject Lab',
-     'Packs de IA por profissão, IA sob medida para a sua empresa e automações, inclusive pelo WhatsApp.',
+    ('/intelligence/', 'IA e automação para empresas · CProject Intelligence',
+     'Packs de IA por profissão, inteligência artificial sob medida para a sua empresa e automações de processos, inclusive atendimento pelo WhatsApp.',
      'CProject Intelligence', lambda: produto('/intelligence/'), 'intelligence', PRODUTOS['/intelligence/']['faq']),
-    ('/growth/', 'CProject Growth · Tráfego pago e conteúdo · CProject Lab',
+    ('/growth/', 'Gestão de tráfego pago e conteúdo · CProject Growth',
      'Tráfego pago no Google e nas redes sociais e 12 posts personalizados por mês com templates da sua marca. R$ 500 por mês cada ou R$ 750 os dois.',
      'CProject Growth', lambda: produto('/growth/'), 'growth', PRODUTOS['/growth/']['faq']),
-    ('/data/', 'CProject Data · Dashboards e BI · CProject Lab',
-     'Templates de BI por segmento, integração de dados e dashboards sob medida para decidir com base em números.',
+    ('/data/', 'Dashboards e BI para empresas · CProject Data',
+     'Dashboards e BI sob medida, templates por segmento e integração dos seus dados para acompanhar vendas, custos e metas e decidir com base em números.',
      'CProject Data', lambda: produto('/data/'), 'data', PRODUTOS['/data/']['faq']),
 ]
 
@@ -491,9 +517,24 @@ def main():
         t = re.sub(r'<footer>.*?</footer>', lambda m: rodape(), t, count=1, flags=re.S)
         t = re.sub(r'\?v=\d+', '?v=' + VERSAO, t)
         p.write_text(t, encoding='utf-8')
+    # sitemap: lastmod só muda quando o conteúdo da página muda (ignora a versão dos arquivos)
+    import hashlib, json as _j
+    reg_p = RAIZ / '_tools' / 'lastmod.json'
+    reg = _j.loads(reg_p.read_text()) if reg_p.exists() else {}
     urls = [p for p, *_ in PAGINAS] + ['/politica-de-privacidade/']
-    (RAIZ / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                      + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{HOJE}</lastmod></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
+    linhas = []
+    for u in urls:
+        arq = RAIZ / (u.strip('/') or '.') / 'index.html'
+        h = hashlib.sha1(re.sub(r'\?v=\d+', '', arq.read_text(encoding='utf-8')).encode()).hexdigest()
+        if reg.get(u, {}).get('h') != h:
+            reg[u] = {'h': h, 'd': HOJE}
+        img = re.search(r'property="og:image" content="([^"]+)"', arq.read_text(encoding='utf-8'))
+        pri = '1.0' if u == '/' else '0.3' if 'privacidade' in u else '0.8'
+        linhas.append(f'  <url><loc>{SITE}{u}</loc><lastmod>{reg[u]["d"]}</lastmod><priority>{pri}</priority>'
+                      + (f'<image:image><image:loc>{img.group(1)}</image:loc></image:image>' if img else '') + '</url>\n')
+    reg_p.write_text(_j.dumps(reg, indent=1, ensure_ascii=False))
+    (RAIZ / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                                      + ''.join(linhas) + '</urlset>\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

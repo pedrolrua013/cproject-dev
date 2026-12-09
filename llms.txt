@@ -1,0 +1,15 @@
+# CProject Lab
+
+> Laboratório digital que estuda o negócio do cliente e desenvolve sites, landing pages, sistemas de gestão, inteligência artificial, automações, dashboards e tráfego pago. Atende a Baixada Santista (SP) e todo o Brasil. Consultoria inicial gratuita.
+
+## Serviços
+- [Consultoria gratuita](https://cproject.com.br/consultoria/): entrevista inicial e plano de ação com soluções, prazos e orçamento.
+- [Sites e landing pages](https://cproject.com.br/sites-e-landing-pages/): Landing Page Hospedada (R$ 297), Landing Page Personalizada (a partir de 2x de R$ 500) e Site Institucional + Painel (a partir de 2x de R$ 997).
+- [Sistemas Lab](https://cproject.com.br/sistemas-lab/): sistemas de gestão por assinatura, Sorrirmos (clínicas odontológicas) e Cortando (barbearias).
+- [Intelligence](https://cproject.com.br/intelligence/): packs de IA por profissão, IA sob medida e automações pelo WhatsApp.
+- [Growth](https://cproject.com.br/growth/): tráfego pago e conteúdo para redes sociais, R$ 500/mês cada ou R$ 750/mês os dois.
+- [Data](https://cproject.com.br/data/): dashboards e BI sob medida.
+
+## Contato
+- WhatsApp: +55 11 99754-6685
+- E-mail: contato@cproject.com.br
