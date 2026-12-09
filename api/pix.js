@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') {
     const p = PRODUTOS[String(req.query.produto || '')];
     if (!p) return res.status(404).json({ok: false});
-    const {entregaEnv, ...pub} = p;
+    const {entregaEnv, entrega, ...pub} = p;
     return res.status(200).json({ok: true, produto: {slug: req.query.produto, ...pub}, ativo: !!token()});
   }
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ok: false}); }

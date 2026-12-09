@@ -39,7 +39,7 @@ function resumo(o) {
   const status = situacao(o);
   return {
     id: o.id, status, produto: slug, valor: Number(o.total_amount),
-    entrega: status === 'approved' && prod ? (process.env[prod.entregaEnv] || null) : null,
+    entrega: status === 'approved' && prod ? (process.env[prod.entregaEnv] || prod.entrega || null) : null,
   };
 }
 
