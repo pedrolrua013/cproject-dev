@@ -1,6 +1,6 @@
 // Checkout Pix: GET ?produto=slug devolve os dados públicos do produto; POST cria a cobrança Pix no Mercado Pago (API de Orders).
 // Variáveis (Vercel > Settings > Environment Variables): MP_ACCESS_TOKEN (obrigatória), LAB_DATA_URL (link de acesso entregue).
-const {mp, token, cpfOk, cnpjOk, so, resumo, uuid, PRODUTOS} = require('./_mp');
+const {mp, token, cpfOk, cnpjOk, so, resumo, uuid, referencia, PRODUTOS} = require('./_mp');
 const {enviar} = require('./_smtp');
 
 const limpa = (v, max) => String(v ?? '').replace(/[\u0000-\u001F<>]/g, '').trim().slice(0, max);
@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
   if (!token()) { console.error('pix: MP_ACCESS_TOKEN não configurado'); return res.status(503).json({ok: false, erro: 'config'}); }
 
   const [primeiro, ...resto] = d.nome.split(/\s+/);
-  const ref = `${slug}_${uuid().replace(/-/g, "")}`; // só letras, números, - e _ (padrão do Mercado Pago)
+  const ref = referencia(slug, d.email);
   const valor = prod.valor.toFixed(2);
   try {
     const p = await mp('/v1/orders', {
@@ -52,7 +52,8 @@ module.exports = async (req, res) => {
     const pm = ((((p.transactions || {}).payments || [])[0]) || {}).payment_method || {};
     const t = {qr_code: pm.qr_code, qr_code_base64: pm.qr_code_base64};
     if (!t.qr_code) throw new Error('sem qr_code');
-    enviar({subject: `Checkout · Pix gerado · ${prod.titulo} · ${d.nome}`, replyTo: d.email, text: [
+    // aguardado: na Vercel, o que não é aguardado pode ser interrompido quando a resposta sai
+    await enviar({subject: `Checkout · Pix gerado · ${prod.titulo} · ${d.nome}`, replyTo: d.email, text: [
       'Um Pix foi gerado no checkout (ainda não pago):', '', `Produto: ${prod.titulo} (${brl(prod.valor)})`, `Nome: ${d.nome}`,
       `E-mail: ${d.email}`, `WhatsApp: ${d.whatsapp} (https://wa.me/55${so(d.whatsapp).replace(/^55(?=\d{10,11}$)/, '')})`, `Order: ${p.id}`,
     ].join('\n')}).catch(e => console.error('pix: aviso por e-mail falhou', e.message));

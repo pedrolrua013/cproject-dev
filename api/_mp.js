@@ -45,4 +45,23 @@ function resumo(o) {
 
 const idOk = id => /^[A-Za-z0-9]{6,40}$/.test(String(id || ''));
 const uuid = () => crypto.randomUUID();
-module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, PRODUTOS};
+
+// O GET /v1/orders não devolve o e-mail do comprador, então ele vai codificado na external_reference.
+// Padrão aceito pelo Mercado Pago: letras, números, - e _ (até 64). Formato: <slug>__<email codificado>.
+const ESC = {'_': '_u', '.': '_d', '@': '_a', '+': '_p'};
+function codificaEmail(e) {
+  return [...String(e)].map(c => /[A-Za-z0-9-]/.test(c) ? c : ESC[c] || '_x' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+}
+function decodificaEmail(s) {
+  const inv = Object.fromEntries(Object.entries(ESC).map(([k, v]) => [v[1], k]));
+  return String(s || '').replace(/_(x[0-9a-f]{2}|[udap])/g, (m, g) => g[0] === 'x' ? String.fromCharCode(parseInt(g.slice(1), 16)) : inv[g]);
+}
+function referencia(slug, email) {
+  const r = `${slug}__${codificaEmail(email)}`;
+  return r.length <= 64 ? r : `${slug}_${uuid().replace(/-/g, '')}`;
+}
+function emailDaRef(ref) {
+  const i = String(ref || '').indexOf('__');
+  return i < 0 ? '' : decodificaEmail(ref.slice(i + 2));
+}
+module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, PRODUTOS};
