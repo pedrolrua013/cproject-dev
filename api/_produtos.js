@@ -4,7 +4,7 @@ module.exports = {
   'lab-data': {
     titulo: 'CProject Lab Data',
     descricao: 'Dashboard que lê sua planilha e entrega indicadores, achados e apresentação prontos.',
-    valor: 97.00,
+    valor: 1.00, // TESTE: voltar para 97.00
     de: 497.00,
     imagem: '/assets/labdata/poster.webp',
     voltar: '/lab-data/',
