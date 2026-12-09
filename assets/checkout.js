@@ -1,5 +1,6 @@
 /* CProject Lab · checkout Pix (Mercado Pago). O valor vem sempre do servidor (/api/pix). */
 (() => {
+  if (!document.getElementById('ck-f')) return; // o script também é carregado nas páginas de venda
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const slug = new URLSearchParams(location.search).get('p') || 'lab-data';

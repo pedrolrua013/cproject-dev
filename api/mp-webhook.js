@@ -46,8 +46,8 @@ module.exports = async (req, res) => {
     const ola = nome ? `Olá, ${esc(nome.split(' ')[0])}.` : 'Olá!';
     if (email) tarefas.push(enviar({to: email, replyTo: process.env.CONTACT_TO || 'contato@cproject.com.br', subject: `Seu acesso ao ${prod.titulo} está liberado`, html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1D131E;line-height:1.55">
 <h2 style="margin:0 0 12px;color:#3B286F">Pagamento confirmado!</h2>
-<p style="margin:0 0 12px">${ola} Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu acesso já está liberado: é só clicar no botão abaixo e carregar a sua planilha.</p>
-<p style="margin:20px 0"><a href="${esc(link)}" style="display:inline-block;background:#3B286F;color:#ffffff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold">Acessar o dashboard</a></p>
+<p style="margin:0 0 12px">${ola} Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu acesso já está liberado: é só clicar no botão abaixo e ${esc(prod.proximoPasso || 'começar a usar')}.</p>
+<p style="margin:20px 0"><a href="${esc(link)}" style="display:inline-block;background:#3B286F;color:#ffffff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(prod.botao || 'Acessar agora')}</a></p>
 <p style="margin:0 0 12px;font-size:14px;color:#555">Guarde este e-mail ou salve o link nos favoritos: ${esc(link)}</p>
 <p style="margin:0 0 12px;font-size:14px;color:#555">Ficou com alguma dúvida? Responda este e-mail ou chame no WhatsApp +55 (11) 99754-6685.</p>
 <p style="margin:16px 0 0">Equipe CProject Lab</p></div>`}));

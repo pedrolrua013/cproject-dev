@@ -10,6 +10,7 @@
 - [Growth](https://cproject.com.br/growth/): tráfego pago e conteúdo para redes sociais, R$ 500/mês cada ou R$ 750/mês os dois.
 - [Data](https://cproject.com.br/data/): dashboards e BI sob medida.
 - [Lab Data](https://cproject.com.br/lab-data/): produto digital que transforma planilhas Excel/CSV em dashboard com KPIs, achados escritos e modo apresentação. De R$ 497 por R$ 97 no lançamento.
+- [Sobra.](https://cproject.com.br/sobra/): aplicativo de orçamento doméstico que mostra quanto a pessoa pode gastar por dia, com cartões, contas fixas, metas, relatórios e agentes de alerta. Pagamento único: de R$ 297 por R$ 97.
 
 ## Contato
 - WhatsApp: +55 11 99754-6685

@@ -58,7 +58,7 @@ LINHAS = [
 def cabecalho(atual):
     def cur(p):
         return ' aria-current="page"' if p == atual else ''
-    menu = LINHAS + [('/lab-data/', 'Lab Data', 'barra')]
+    menu = LINHAS + [('/lab-data/', 'Lab Data', 'barra'), ('/sobra/', 'Sobra.', 'chevrons')]
     sub = ''.join(f'<li><a href="{p}"{cur(p)}>{icone(s, "ic-s")}{n}</a></li>' for p, n, s, *_ in menu)
     sol = ' aria-current="true"' if atual in [l[0] for l in menu] else ''
     return f'''<a class="skip" href="#conteudo">Pular para o conteúdo</a><header class="nav" id="topo">
@@ -72,7 +72,7 @@ def cabecalho(atual):
 
 
 def rodape():
-    sol = ''.join(f'<li><a href="{p}">{n}</a></li>' for p, n, *_ in LINHAS) + '<li><a href="/lab-data/">Lab Data</a></li>'
+    sol = ''.join(f'<li><a href="{p}">{n}</a></li>' for p, n, *_ in LINHAS) + '<li><a href="/lab-data/">Lab Data</a></li><li><a href="/sobra/">Sobra.</a></li>'
     cnpj = f'<span>CNPJ {CNPJ}</span>' if CNPJ else ''
     return f'''<footer>
   <div class="in">
@@ -436,6 +436,8 @@ SERVICOS = {
                  [('Growth Tráfego', 500, True), ('Growth Conteúdo', 500, True), ('Growth Tráfego + Conteúdo', 750, True)]),
     '/lab-data/': ('Dashboard automático para planilhas', 'Dashboard que lê planilhas Excel ou CSV e gera KPIs, gráficos, achados escritos e modo apresentação.',
                    [('CProject Lab Data · preço de lançamento', 97, False)]),
+    '/sobra/': ('Aplicativo de orçamento doméstico', 'Aplicativo de finanças pessoais que mostra quanto a pessoa pode gastar por dia, com cartões, contas fixas, metas, relatórios e agentes de alerta.',
+                [('Sobra. · preço de lançamento', 97, False)]),
     '/data/': ('Business intelligence e dashboards', 'Dashboards e BI sob medida, templates por segmento e integração de dados.', None),
 }
 
@@ -448,9 +450,12 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
     ld = json.dumps(jl, ensure_ascii=False, separators=(',', ':'))
     head = re.sub(r'\?v=\d+', '?v=' + VERSAO, parte('head-comum.html'))
     sx = path == '/sites-e-landing-pages/'
-    lab = path == '/lab-data/'
-    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">' if lab else ''
-    xp_body = ' class="pg-sites"' if sx else ' class="pg-lab"' if lab else ''
+    sb = path == '/sobra/'
+    lab = path == '/lab-data/' or sb
+    xp_lab = (f'\n<link rel="stylesheet" href="/assets/sobra.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/sobra/d-inicio.webp">' if sb
+              else '\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">')
+    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">' + xp_lab if lab else ''
+    xp_body = ' class="pg-sites"' if sx else ' class="pg-lab pg-sobra"' if sb else ' class="pg-lab"' if lab else ''
     xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else f'\n<script src="/assets/labdata.js?v={VERSAO}" defer></script>' if lab else ''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
@@ -502,6 +507,23 @@ def labdata():
     return parte('lab-data.html') + faq(FAQ_LABDATA) + fim
 
 
+FAQ_SOBRA = [
+    ('Preciso conectar minha conta do banco?', 'Não. O Sobra. não pede senha nem acesso ao seu banco. Você lança os gastos em segundos ou importa o extrato que o próprio banco gera, em OFX ou CSV.'),
+    ('Funciona no celular?', 'Sim. O Sobra. abre no navegador do celular e do computador, e você pode adicioná-lo à tela inicial para usar como um aplicativo.'),
+    ('Como o Sobra. calcula quanto posso gastar por dia?', 'Ele soma o que você recebe no mês, desconta contas fixas, faturas, o que vai para as metas e o que já foi gasto no dia a dia, e divide o resto pelos dias que faltam até o fim do mês.'),
+    ('Recebo em mais de uma data. Funciona para mim?', 'Funciona. Você cadastra cada recebimento com o seu dia, por exemplo salário no dia 30 e adiantamento no dia 15, e o Sobra. considera os dois.'),
+    ('Onde ficam os meus dados?', 'Os lançamentos ficam salvos no próprio aparelho, no navegador que você usa. Você pode fazer backup em arquivo a qualquer momento e restaurar em outro aparelho.'),
+    ('Tem mensalidade?', 'Não. O pagamento é único: você paga R$ 97 uma vez e usa sem mensalidade.'),
+    ('E se eu não gostar?', 'Você tem 7 dias de garantia. Peça o reembolso pelo WhatsApp ou pelo e-mail contato@cproject.com.br e devolvemos o valor integral.'),
+    ('Como faço a compra?', 'Clique em comprar, preencha seus dados no checkout seguro e pague com Pix pelo Mercado Pago. Assim que o pagamento é aprovado, o acesso é liberado na tela e enviado para o seu e-mail.'),
+]
+
+
+def sobra():
+    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Comece o próximo mês <em class="g">sabendo quanto vai sobrar</em></h2><p>De R$ 297 por R$ 97, pagamento único. Garantia de 7 dias.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=sobra" data-origem="fim" data-plano="Sobra">Quero o Sobra. por R$ 97</a></div></div></section>'
+    return parte('sobra.html') + faq(FAQ_SOBRA) + fim
+
+
 PAGINAS = [
     ('/', 'CProject Lab · Sites, sistemas, IA e tráfego pago',
      'Criamos sites, landing pages, sistemas de gestão, IA, automações e tráfego pago para o seu negócio. Consultoria gratuita. Baixada Santista e todo o Brasil.',
@@ -527,6 +549,9 @@ PAGINAS = [
     ('/lab-data/', 'Lab Data: planilha vira dashboard · R$ 97 · CProject',
      'Envie sua planilha de Excel e receba um dashboard com KPIs, gráficos, achados escritos e modo apresentação. De R$ 497 por R$ 97 no lançamento.',
      'CProject Lab Data', labdata, 'lab-data', FAQ_LABDATA),
+    ('/sobra/', 'Sobra.: saiba quanto pode gastar hoje · R$ 97 · CProject',
+     'Aplicativo de orçamento doméstico que mostra quanto você pode gastar por dia, com cartões, contas fixas, metas e alertas. Sem mensalidade: de R$ 297 por R$ 97.',
+     'Sobra.', sobra, 'sobra', FAQ_SOBRA),
 ]
 
 

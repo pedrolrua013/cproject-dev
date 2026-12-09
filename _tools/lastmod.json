@@ -1,38 +1,42 @@
 {
  "/": {
-  "h": "bc0353bbf537aeccd2260f58c98fc25ea7efd96d",
+  "h": "91d8891e2799512be6316933b87967386a890a4f",
   "d": "2026-12-09"
  },
  "/consultoria/": {
-  "h": "aae257fd0fe465e556ce4a741312c9bb1cff7b12",
+  "h": "d1b36ee2ef6bb1f2e4dfd16968af64950f4e2931",
   "d": "2026-12-09"
  },
  "/sites-e-landing-pages/": {
-  "h": "fce0858c50a4fd03e16cfc010b1b4b0a4faddfb6",
+  "h": "8a96156401c06f66153673c123f8a723d504a4d3",
   "d": "2026-12-09"
  },
  "/sistemas-lab/": {
-  "h": "6e8106595b699512f35a076b2ae027124efe441c",
+  "h": "0906163de6894f3ce4c2b750db3debd876f50802",
   "d": "2026-12-09"
  },
  "/intelligence/": {
-  "h": "acaf376756f88bea0d6b5300daf7eb14a115f0cf",
+  "h": "3d8c52fc754d7b55cea958f2af7779ee42a15a9c",
   "d": "2026-12-09"
  },
  "/growth/": {
-  "h": "e6deeb621aa21f0a6f63ad03f2772a525ea11c38",
+  "h": "705937e8a4d077ddb8838ae31369a88e10b02c66",
   "d": "2026-12-09"
  },
  "/data/": {
-  "h": "23d52ec9c6332652f9bde32c2f08193ab6b26166",
+  "h": "cc8fe094e8b989b8c5b2ca091c96d75d22a0fbea",
   "d": "2026-12-09"
  },
  "/politica-de-privacidade/": {
-  "h": "9b0cf3d1cb6b483f2660245afd354a38284c3657",
+  "h": "77b3d46b2aa2dbfef5931f1df27b13e60a9d8466",
   "d": "2026-12-09"
  },
  "/lab-data/": {
-  "h": "70b95a0484b975c69ff5d89a4619089e817424d0",
+  "h": "3a47d397be5fe839a07bcf3bd44734e113326de1",
+  "d": "2026-12-09"
+ },
+ "/sobra/": {
+  "h": "a74b86bc92f33a207fc4a0be350d8e1d1b8d6c85",
   "d": "2026-12-09"
  }
 }
