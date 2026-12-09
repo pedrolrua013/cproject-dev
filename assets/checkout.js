@@ -20,7 +20,7 @@
   };
 
   /* ---------- produto ---------- */
-  fetch('/api/pix?produto=' + encodeURIComponent(slug)).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+  fetch('/api/pix/?produto=' + encodeURIComponent(slug)).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
     produto = j.produto;
     document.title = `Checkout · ${produto.titulo} · CProject Lab`;
     $('#p-tit').textContent = produto.titulo;
@@ -96,7 +96,7 @@
   async function gera() {
     const bt = $('.ck-go', f); bt.disabled = true; msg.className = 'fmsg'; msg.textContent = 'Gerando seu código Pix...';
     try {
-      const r = await fetch('/api/pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...dados, produto: slug }) });
+      const r = await fetch('/api/pix/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...dados, produto: slug }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) {
         if (j.erro === 'campos') throw new Error('Confira os dados informados (' + (j.campos || []).map(c => ({ doc: tipo() === 'pj' ? 'CNPJ' : 'CPF', nome: 'nome', email: 'e-mail', whatsapp: 'WhatsApp' }[c] || c)).join(', ') + ').');
@@ -137,7 +137,7 @@
   async function verifica() {
     if (!pedido) return null;
     try {
-      const r = await fetch('/api/pix-status?id=' + encodeURIComponent(pedido.id), { cache: 'no-store' });
+      const r = await fetch('/api/pix-status/?id=' + encodeURIComponent(pedido.id), { cache: 'no-store' });
       if (!r.ok) return null;
       const j = await r.json();
       if (j.status === 'approved') aprovado(j);

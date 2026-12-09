@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
       method: 'POST', headers: {'X-Idempotency-Key': uuid()},
       body: JSON.stringify({
         transaction_amount: prod.valor, description: prod.titulo, payment_method_id: 'pix',
-        external_reference: ref, notification_url: `${host}/api/mp-webhook`, date_of_expiration: expiraEm(30),
+        external_reference: ref, notification_url: `${host}/api/mp-webhook/`, date_of_expiration: expiraEm(30),
         statement_descriptor: 'CPROJECT',
         payer: {email: d.email, first_name: primeiro, last_name: resto.join(' ') || primeiro,
           identification: {type: pj ? 'CNPJ' : 'CPF', number: d.doc}},
