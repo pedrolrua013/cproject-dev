@@ -989,3 +989,5 @@ footer .logo img{height:40px}
 @media (max-width:700px){.lg-tr{width:110vw;top:auto;bottom:-4%;transform:none;opacity:.35}.lg-tr.dir{right:-30%}.lg-tr.esq{left:-30%}}
 @media (prefers-reduced-motion:reduce){.lg-tr path{stroke-dashoffset:0;animation:none}}
 @media (min-width:1000px){.plans.p3 .plan.pl-top{transform:scale(1.045);z-index:2}.plans.p3 .plan.pl-top:hover{transform:scale(1.045) translateY(-4px)}}
+.ld-promo{margin:0 0 clamp(22px,3vw,34px);--tx:#F7F4FA;--tx-2:#D9CFE5;--tx-3:#B3A6C4;--tx-4:#9789A9;--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.16);color:var(--tx)}
+.ld-promo em.g{background:linear-gradient(90deg,var(--gold),#B39BF0);-webkit-background-clip:text;background-clip:text}

@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '36'
+VERSAO = '37'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -50,7 +50,7 @@ LINHAS = [
     ('/growth/', 'CProject Growth', 'crescer', 'Atrair mais clientes',
      'Tráfego pago e conteúdo para redes sociais com templates da sua marca.', 'R$ 500/mês · os dois por R$ 750'),
     ('/data/', 'CProject Data', 'igual', 'Decidir com base em números',
-     'Dashboards sob medida com os seus dados, para acompanhar o que importa.', 'Projeto sob medida'),
+     'Dashboards sob medida com os seus dados, para acompanhar o que importa.', 'Lab Data por R$ 97 · sob medida'),
 ]
 
 
@@ -433,6 +433,8 @@ SERVICOS = {
     '/intelligence/': ('Inteligência artificial e automação de processos', 'Packs de IA por profissão, IA sob medida e automações, inclusive pelo WhatsApp.', None),
     '/growth/': ('Gestão de tráfego pago e marketing de conteúdo', 'Campanhas no Google e nas redes sociais e 12 posts personalizados por mês com templates da marca.',
                  [('Growth Tráfego', 500, True), ('Growth Conteúdo', 500, True), ('Growth Tráfego + Conteúdo', 750, True)]),
+    '/lab-data/': ('Dashboard automático para planilhas', 'Dashboard que lê planilhas Excel ou CSV e gera KPIs, gráficos, achados escritos e modo apresentação.',
+                   [('CProject Lab Data · preço de lançamento', 97, False)]),
     '/data/': ('Business intelligence e dashboards', 'Dashboards e BI sob medida, templates por segmento e integração de dados.', None),
 }
 
@@ -441,9 +443,10 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
     ld = json.dumps(jsonld(path, nome, faqs), ensure_ascii=False, separators=(',', ':'))
     head = re.sub(r'\?v=\d+', '?v=' + VERSAO, parte('head-comum.html'))
     sx = path == '/sites-e-landing-pages/'
-    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else ''
-    xp_body = ' class="pg-sites"' if sx else ''
-    xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else ''
+    lab = path == '/lab-data/'
+    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">' if lab else ''
+    xp_body = ' class="pg-sites"' if sx else ' class="pg-lab"' if lab else ''
+    xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else f'\n<script src="/assets/labdata.js?v={VERSAO}" defer></script>' if lab else ''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -479,6 +482,21 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
 '''
 
 
+FAQ_LABDATA = [
+    ('Preciso instalar alguma coisa?', 'Não. O Lab Data funciona no navegador do computador: você abre, carrega a planilha e o painel aparece.'),
+    ('Quais arquivos ele lê?', 'Planilhas do Excel (.xlsx, .xls e .xlsm), CSV, TSV e ODS. Se o arquivo tiver várias abas, você escolhe analisar todas juntas ou só uma.'),
+    ('Funciona com qualquer planilha?', 'Funciona com planilhas em formato de tabela, com uma linha por registro e os nomes das colunas na primeira linha. O Lab Data reconhece sozinho datas, valores, categorias, status e identificadores, e você pode corrigir o tipo de uma coluna se precisar.'),
+    ('Meus dados ficam seguros?', 'A leitura da planilha acontece no seu navegador: o arquivo é aberto no seu próprio computador para montar o painel.'),
+    ('Posso usar nas reuniões com clientes?', 'Sim. O modo apresentação gera slides em tela cheia com capa, indicadores, evolução e composição, e o resumo dos achados pode ser copiado para e-mail ou WhatsApp.'),
+    ('Como faço a compra?', 'Clique em comprar e fale com a gente pelo WhatsApp. Respondemos com a forma de pagamento, o acesso e as instruções de uso.'),
+]
+
+
+def labdata():
+    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Sua próxima reunião começa <em class="g">com o painel pronto</em></h2><p>De R$ 497 por R$ 97 no lançamento.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="https://wa.me/5511997546685?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20quero%20comprar%20o%20CProject%20Lab%20Data%20por%20R%24%2097." target="_blank" rel="noopener" data-origem="fim" data-plano="Lab Data">Quero o Lab Data por R$ 97</a></div></div></section>'
+    return parte('lab-data.html') + faq(FAQ_LABDATA) + fim
+
+
 PAGINAS = [
     ('/', 'CProject Lab · Sites, sistemas, IA e tráfego pago',
      'Criamos sites, landing pages, sistemas de gestão, IA, automações e tráfego pago para o seu negócio. Consultoria gratuita. Baixada Santista e todo o Brasil.',
@@ -501,6 +519,9 @@ PAGINAS = [
     ('/data/', 'Dashboards e BI para empresas · CProject Data',
      'Dashboards e BI sob medida, templates por segmento e integração dos seus dados para acompanhar vendas, custos e metas e decidir com base em números.',
      'CProject Data', lambda: produto('/data/'), 'data', PRODUTOS['/data/']['faq']),
+    ('/lab-data/', 'Lab Data: planilha vira dashboard · R$ 97 · CProject',
+     'Envie sua planilha de Excel e receba um dashboard com KPIs, gráficos, achados escritos e modo apresentação. De R$ 497 por R$ 97 no lançamento.',
+     'CProject Lab Data', labdata, 'lab-data', FAQ_LABDATA),
 ]
 
 
