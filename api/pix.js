@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
   if (!token()) { console.error('pix: MP_ACCESS_TOKEN não configurado'); return res.status(503).json({ok: false, erro: 'config'}); }
 
   const [primeiro, ...resto] = d.nome.split(/\s+/);
-  const ref = `${slug}:${uuid()}`;
+  const ref = `${slug}_${uuid().replace(/-/g, "")}`; // só letras, números, - e _ (padrão do Mercado Pago)
   const valor = prod.valor.toFixed(2);
   try {
     const p = await mp('/v1/orders', {

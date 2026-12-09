@@ -34,7 +34,7 @@ function situacao(o) {
 
 // Resumo público de uma order: nunca devolve dados do comprador.
 function resumo(o) {
-  const [slug] = String(o.external_reference || '').split(':');
+  const [slug] = String(o.external_reference || '').split('_');
   const prod = PRODUTOS[slug];
   const status = situacao(o);
   return {

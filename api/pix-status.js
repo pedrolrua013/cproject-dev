@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
   if (!token()) return res.status(503).json({ok: false, erro: 'config'});
   try {
     const o = await mp(`/v1/orders/${encodeURIComponent(id)}`);
-    const [slug] = String(o.external_reference || '').split(':');
+    const [slug] = String(o.external_reference || '').split('_');
     if (!PRODUTOS[slug]) return res.status(404).json({ok: false});
     return res.status(200).json({ok: true, ...resumo(o)});
   } catch (e) {

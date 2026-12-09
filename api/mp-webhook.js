@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
 
   try {
     const p = await mp(`/v1/orders/${encodeURIComponent(id)}`); // a fonte da verdade é sempre a API, nunca o corpo da notificação
-    const [slug] = String(p.external_reference || '').split(':');
+    const [slug] = String(p.external_reference || '').split('_');
     const prod = PRODUTOS[slug];
     if (!prod || situacao(p) !== 'approved') return res.status(200).json({ok: true});
     const email = (p.payer && p.payer.email) || '';
