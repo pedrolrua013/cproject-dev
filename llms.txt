@@ -9,7 +9,7 @@
 - [Intelligence](https://cproject.com.br/intelligence/): packs de IA por profissão, IA sob medida e automações pelo WhatsApp.
 - [Growth](https://cproject.com.br/growth/): tráfego pago e conteúdo para redes sociais, R$ 500/mês cada ou R$ 750/mês os dois.
 - [Data](https://cproject.com.br/data/): dashboards e BI sob medida.
-- [Lab Data](https://cproject.com.br/lab-data/): produto digital que transforma planilhas Excel/CSV em dashboard com KPIs, achados escritos e modo apresentação. De R$ 497 por R$ 97 no lançamento.
+- [Lab Data](https://cproject.com.br/lab-data/): produto digital que transforma planilhas Excel/CSV em dashboard com KPIs, insights escritos e modo apresentação. De R$ 497 por R$ 97 no lançamento.
 
 ## Contato
 - WhatsApp: +55 11 99754-6685

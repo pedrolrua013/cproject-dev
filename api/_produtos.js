@@ -9,14 +9,14 @@ const modelo = (titulo, descricao, valor, arquivo, itens, de) => ({
 module.exports = {
   'lab-data': {
     titulo: 'CProject Lab Data',
-    descricao: 'Dashboard que lê sua planilha e entrega indicadores, achados e apresentação prontos.',
+    descricao: 'Dashboard que lê sua planilha e entrega indicadores, insights e apresentação prontos.',
     valor: 97.00,
     de: 497.00,
     imagem: '/assets/labdata/poster.webp',
     voltar: '/lab-data/',
     entrega: 'https://cproject.com.br/dashboard/',
     entregaEnv: 'LAB_DATA_URL',
-    itens: ['Leitura de .xlsx, .xls, .csv e .ods', 'KPIs, tendência, rankings e achados escritos', 'Modo apresentação em tela cheia'],
+    itens: ['Leitura de .xlsx, .xls, .csv e .ods', 'KPIs, tendência, rankings e insights escritos', 'Modo apresentação em tela cheia'],
   },
   'modelo-vendas-metas': modelo('Modelo · Controle de vendas e metas',
     'Faturamento, ticket médio e ranking de vendedores contra a meta, com produtos, canais e o ano.', 47.00, 'controle-de-vendas-e-metas.xlsx',

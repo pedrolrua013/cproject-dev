@@ -45,7 +45,7 @@ applyDS(DSK.startsWith('logo')&&DSL?DSL[DSK]:DS[DSK]||DS.azul);
 <style>
 /* VOICE: analista de dados sênior, direto, sem enfeite; cada número explica o que muda na decisão.
    IDEA: um painel de vidro que veste a marca de quem envia a planilha: cores e logo do cliente iluminam cada placa.
-   PICTURE: card de boas-vindas com o achado principal ao lado de dois medidores circulares, KPIs com ícones e a curva de tendência logo abaixo.
+   PICTURE: card de boas-vindas com o insight principal ao lado de dois medidores circulares, KPIs com ícones e a curva de tendência logo abaixo.
    COLOUR and TYPE: três design systems (verde escuro, azul marinho, claro) ou o tema extraído do logo, gerados por um motor de variáveis; Sora nos títulos e números, Archivo no texto.
    LAYOUT: sidebar fixa com seções e ações, conteúdo em grade de 12 colunas; no celular a sidebar vira gaveta. */
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -113,7 +113,7 @@ body.nodata .nav a{opacity:.4;pointer-events:none}
     <a href="#visao"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg></i>Visão geral</a>
     <a href="#recortes"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></i>Recortes</a>
     <a href="#padroes"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></i>Padrões</a>
-    <a href="#achados"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg></i>Achados</a>
+    <a href="#insights"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg></i>Insights</a>
     <a href="#dados"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M9 5v14"/></svg></i>Base de dados</a>
   </nav>
   <p class="nl">Ações</p>
@@ -210,9 +210,9 @@ body.nodata #presBtn2{display:none}
   <div class="in">
     <p class="k">Leitura automática de planilhas</p>
     <h1>Envie uma planilha e receba o dashboard pronto</h1>
-    <p>O dashboard identifica sozinho datas, valores, categorias e identificadores, escolhe os indicadores que fazem sentido para aquele arquivo e escreve os achados. A leitura acontece no seu navegador.</p>
+    <p>O dashboard identifica sozinho datas, valores, categorias e identificadores, escolhe os indicadores que fazem sentido para aquele arquivo e escreve os insights. A leitura acontece no seu navegador.</p>
     <label class="btn pri" for="fileIn" style="min-height:52px;padding:0 22px;font-size:16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Carregar planilha</label>
-    <ul><li><b>Triagem das abas</b>analise todas juntas ou só uma</li><li><b>Campos reconhecidos</b>datas, R$, categorias, status e IDs</li><li><b>KPIs, achados e apresentação</b>a partir dos valores do arquivo</li></ul>
+    <ul><li><b>Triagem das abas</b>analise todas juntas ou só uma</li><li><b>Campos reconhecidos</b>datas, R$, categorias, status e IDs</li><li><b>KPIs, insights e apresentação</b>a partir dos valores do arquivo</li></ul>
   </div>
 </section>
 
@@ -221,7 +221,7 @@ body.nodata #presBtn2{display:none}
   <section class="card wel">
     <div class="orb"></div><svg class="mk glyph" viewBox="0 0 200 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><path d="M30 140V90M75 140V55M120 140V75M165 140V25"/><path d="M20 100l50-40 45 25 60-60" stroke-width="5" opacity=".6"/></g></svg><img class="mk lg" alt="" hidden>
     <div class="in"><p class="k" id="welK">Leitura da planilha</p><h1 id="headline"></h1><p class="lead" id="lead"></p></div>
-    <a class="go" href="#achados">Ver todos os achados →</a>
+    <a class="go" href="#insights">Ver todos os insights →</a>
   </section>
   <section class="card gau" id="g1"></section>
   <section class="card qua" id="g2"></section>
@@ -318,9 +318,9 @@ ul.ins strong{display:block;color:var(--ink);font-size:15.5px;line-height:1.3;ma
 <div class="grid" id="dynA"></div>
 <div class="sec" id="padroes"><h2>Padrões</h2><span>Cruzamentos, dias da semana e faixas de valor</span></div>
 <div class="grid" id="dynB"></div>
-<div class="sec" id="achados"><h2>Achados e recomendações</h2><span id="insSub"></span></div>
+<div class="sec" id="insights"><h2>Insights e recomendações</h2><span id="insSub"></span></div>
 <section class="card" style="margin-top:16px">
-  <div class="hd"><div><h2>Achados da planilha</h2><p class="sub">Gerados a partir dos valores filtrados, em ordem de relevância</p></div><button class="btn" type="button" id="copy">Copiar resumo</button></div>
+  <div class="hd"><div><h2>Insights da planilha</h2><p class="sub">Gerados a partir dos valores filtrados, em ordem de relevância</p></div><button class="btn" type="button" id="copy">Copiar resumo</button></div>
   <ul class="ins" id="ins"></ul>
   <div class="ai" id="ai" hidden>
     <div class="hd" style="margin-bottom:10px"><div><h2 style="font-size:18px">Leitura com IA</h2><p class="sub">Interpreta o resumo estatístico e responde perguntas sobre esta planilha</p></div></div>
@@ -364,7 +364,7 @@ details p{max-width:90ch}
   <p><b>Cabeçalho</b>: nas 20 primeiras linhas de cada aba, a linha com mais rótulos de texto vira o cabeçalho. Colunas totalmente vazias são descartadas.</p>
   <p><b>Tipos</b>: uma coluna vira Data quando 80% dos valores são datas; Número quando 85% são números (aceita R$ 1.234,56, 12%, (150) como negativo); Identificador quando quase todo valor é único ou o nome indica código, CPF, CNPJ, telefone; Categoria quando há poucos valores distintos que se repetem; o restante é Texto livre.</p>
   <p><b>Papéis</b>: pelo nome da coluna, o leitor reconhece valor monetário, quantidade, percentual, status/resultado, pessoa, cliente, canal, local e produto. Valor monetário vira a medida principal; status com termos como pago, ganho, concluído ou cancelado gera a taxa de sucesso.</p>
-  <p><b>Achados</b>: cada regra estatística (tendência por regressão linear, comparação do último período com a média dos três anteriores, concentração por Pareto e HHI, desvio de média por segmento com amostra mínima de 3% dos registros, segmentos que mais cresceram entre a primeira e a segunda metade do período, outliers pelo intervalo interquartil, correlação de Pearson, dia da semana de pico e qualidade dos dados) recebe uma nota de relevância. Os mais fortes aparecem primeiro e o mais forte vira o título.</p>
+  <p><b>Insights</b>: cada regra estatística (tendência por regressão linear, comparação do último período com a média dos três anteriores, concentração por Pareto e HHI, desvio de média por segmento com amostra mínima de 3% dos registros, segmentos que mais cresceram entre a primeira e a segunda metade do período, outliers pelo intervalo interquartil, correlação de Pearson, dia da semana de pico e qualidade dos dados) recebe uma nota de relevância. Os mais fortes aparecem primeiro e o mais forte vira o título.</p>
   <p><b>Projeção</b>: só aparece quando há pelo menos 6 períodos e a tendência explica ao menos 30% da variação (R² ≥ 0,3). É uma extrapolação linear simples, não uma previsão garantida.</p>
 </details>
 </main>
@@ -817,8 +817,8 @@ function render(){
   $('#fSum').textContent=mName()+(C.dim>=0?' por '+COLS[C.dim].name:'')+(Object.values(F.dims).some(Boolean)||F.de||F.ate?' · filtros ativos':'');
   $('#lead').textContent=INS[0]?INS[0].x:'Ajuste os filtros para ver a leitura.';
   kpis(ix,T);gauges(ix);
-  $('#ins').innerHTML=INS.length?INS.map((x,k)=>'<li style="animation-delay:'+k*40+'ms"><span class="tag t-'+x.tag+'">'+{ten:'Tendência',opo:'Oportunidade',ate:'Atenção',pad:'Padrão',qua:'Qualidade'}[x.tag]+'</span><strong>'+esc(x.t)+'</strong>'+esc(x.x)+'</li>').join(''):'<li>Sem dados suficientes para gerar achados.</li>';
-  $('#insSub').textContent=INS.length+' achados de '+fi(n)+' registros, do mais ao menos relevante';$('#visS').textContent='Evolução e composição de '+mName();
+  $('#ins').innerHTML=INS.length?INS.map((x,k)=>'<li style="animation-delay:'+k*40+'ms"><span class="tag t-'+x.tag+'">'+{ten:'Tendência',opo:'Oportunidade',ate:'Atenção',pad:'Padrão',qua:'Qualidade'}[x.tag]+'</span><strong>'+esc(x.t)+'</strong>'+esc(x.x)+'</li>').join(''):'<li>Sem dados suficientes para gerar insights.</li>';
+  $('#insSub').textContent=INS.length+' insights de '+fi(n)+' registros, do mais ao menos relevante';$('#visS').textContent='Evolução e composição de '+mName();
   trendText(T);drawTrend();mix(ix);dyn(ix,T);fields();table();
 }
 function kpis(ix,T){const n=ix.length,k=[];
@@ -992,7 +992,7 @@ function brief(){const ix=LAST;const d={arquivo:FILE,registros:ix.length,medida:
   colunas:COLS.filter(c=>c.type!=='ignorar').map(c=>({nome:c.name,tipo:TYPES[c.type],papel:c.role||null,preenchimento:Math.round(c.fill)+'%',distintos:c.uniq,exemplos:c.samples})),
   indicadores:[...document.querySelectorAll('#kpis .kpi')].map(k=>k.querySelector('.l').textContent+': '+k.querySelector('.v').textContent+' ('+k.querySelector('.s').textContent+')'),
   quebras:DIMS.slice(0,5).map(i=>({coluna:COLS[i].name,top:lst(ix,i).slice(0,10).map(x=>({item:x.k,valor:+x.v.toFixed(2),registros:x.n,...(OUT>=0?{taxa_sucesso:+rate(x.rs).toFixed(1)}:{})}))})),
-  serie:TB.slice(-24).map(t=>({periodo:t.l,valor:+t.v.toFixed(2),registros:t.n})),achados_estatisticos:INS.map(x=>x.t+': '+x.x)};return JSON.stringify(d)}
+  serie:TB.slice(-24).map(t=>({periodo:t.l,valor:+t.v.toFixed(2),registros:t.n})),insights_estatisticos:INS.map(x=>x.t+': '+x.x)};return JSON.stringify(d)}
 async function ask(question){if(!SAMPLE||aiBusy)return;const out=$('#aiOut');out.textContent='Analisando…';aiBusy=new AbortController();$('#aiRun').disabled=$('#aiAsk').disabled=true;
   const prompt='Você é um analista de dados sênior. Abaixo está o resumo estatístico (JSON) de uma planilha enviada por um cliente. Responda em português do Brasil, direto, sem markdown, sem asteriscos e sem títulos com #. Use só números presentes no resumo; se algo não puder ser respondido com ele, diga isso.\n\n'
    +(question?'Pergunta do usuário: '+question+'\n\nResponda em até 8 linhas.':'Escreva um diagnóstico com: 1) uma frase-síntese do que a planilha mostra; 2) cinco insights numerados que cruzem colunas e expliquem o porquê; 3) três recomendações práticas e priorizadas, cada uma ligada a um número do resumo; 4) uma linha sobre limitações dos dados.')
@@ -1010,7 +1010,7 @@ window.__ddInfo=()=>({cols:COLS.map(c=>[c.name,c.type,c.role,c.sub||'']),met:C.m
 /* ---------- modo apresentação ---------- */
 let PS=[],PI=0,PLAY=false,PTM=0;const DUR=9000,TAGN={ten:'Tendência',opo:'Oportunidade',ate:'Atenção',pad:'Padrão',qua:'Qualidade'};
 function buildSlides(){const ix=LAST,n=ix.length,S=[],per=TB.length?TB[0].l+' a '+TB[TB.length-1].l:'';const logo=ID.logo;
-  S.push({t:'Capa',h:'<div class="sl cover">'+(logo?'<img src="'+logo+'" alt="" class="rv">':'')+'<p class="pk rv" style="--d:1">Leitura de dados · '+esc(SRC())+'</p><h1 class="rv" style="--d:2">'+esc(INS[0]?.t||'Leitura da planilha')+'</h1><p class="pl rv" style="--d:3">'+esc(INS[0]?.x||'')+'</p><div class="meta rv" style="--d:4"><span><b>'+fi(n)+'</b>registros analisados</span><span><b>'+COLS.filter(c=>c.type!=='ignorar').length+'</b>colunas lidas</span>'+(per?'<span><b>'+esc(per)+'</b>período</span>':'')+'<span><b>'+INS.length+'</b>achados</span></div></div>'});
+  S.push({t:'Capa',h:'<div class="sl cover">'+(logo?'<img src="'+logo+'" alt="" class="rv">':'')+'<p class="pk rv" style="--d:1">Leitura de dados · '+esc(SRC())+'</p><h1 class="rv" style="--d:2">'+esc(INS[0]?.t||'Leitura da planilha')+'</h1><p class="pl rv" style="--d:3">'+esc(INS[0]?.x||'')+'</p><div class="meta rv" style="--d:4"><span><b>'+fi(n)+'</b>registros analisados</span><span><b>'+COLS.filter(c=>c.type!=='ignorar').length+'</b>colunas lidas</span>'+(per?'<span><b>'+esc(per)+'</b>período</span>':'')+'<span><b>'+INS.length+'</b>insights</span></div></div>'});
   if(K.length)S.push({t:'Indicadores principais',h:'<div class="sl"><p class="pk rv">Indicadores principais</p><h2 class="rv" style="--d:1">'+esc(n<N?'Recorte com '+fi(n)+' de '+fi(N)+' registros':'O retrato da planilha em '+K.length+' números')+'</h2><div class="kg k'+K.length+'">'+K.map((k,i)=>'<div class="kt rv" style="--d:'+(i+2)+'"><span class="l">'+esc(k[0])+'</span><b'+(isFinite(k[3])?' class="cu" data-i="'+i+'"':'')+' title="'+esc(k[1])+'">'+esc(k[1])+'</b><span class="s">'+k[2]+'</span></div>').join('')+'</div></div>',draw:countUp});
   if(TB.length>=2){const L=TB[TB.length-1],Pv=TB[TB.length-2],ch=pc(L.v-Pv.v,Math.abs(Pv.v)||1),pk=TB.reduce((a,t)=>t.v>a.v?t:a,TB[0]),avg=TB.reduce((a,t)=>a+t.v,0)/TB.length,ti=INS.find(x=>x.tag==='ten');
     const st=[['hl','Último período · '+L.l,fv(L.v,undefined,1),'<b class="'+(ch>=0?'up':'dn')+'">'+fpp(ch)+'</b> vs '+esc(Pv.l)],['','Pico · '+pk.l,fv(pk.v,undefined,1),fpp(pc(pk.v-avg,Math.abs(avg)||1))+' sobre a média por período'],['','Média por período',fv(avg,undefined,1),TB.length+' períodos analisados']];
@@ -1026,7 +1026,7 @@ function buildSlides(){const ix=LAST,n=ix.length,S=[],per=TB.length?TB[0].l+' a 
   const oth=DIMS.filter(i=>i!==C.dim&&i!==OUT).slice(0,4);
   if(oth.length){const tot=C.agg==='media'?0:agg(ix);S.push({t:'Líderes por dimensão',h:'<div class="sl"><p class="pk rv">Líderes por dimensão</p><h2 class="rv" style="--d:1">Quem puxa '+esc(mName())+' em cada recorte</h2><div class="lg">'+oth.map((i,k)=>{const Lx=lst(ix,i),t=Lx[0],sh=tot?pc(t.v,tot):pc(t.n,n);return'<div class="ld rv" style="--d:'+(k+2)+'">'+esc(COLS[i].name)+'<b title="'+esc(t.k)+'">'+esc(t.k)+'</b>'+esc(fv(t.v,undefined,1))+' · '+fp(sh)+(tot?' do total':' dos registros')+' · '+fi(Lx.length)+' itens<div class="pb"><i data-w="'+sh+'"></i></div></div>'}).join('')+'</div></div>',draw:grow})}
   const rest=INS.slice(1,7);for(let k=0;k<rest.length;k+=3){const ch=rest.slice(k,k+3),pg=Math.ceil(rest.length/3);
-    S.push({t:'Achados'+(pg>1?' '+(k/3+1)+'/'+pg:''),h:'<div class="sl"><p class="pk rv">Achados'+(pg>1?' · '+(k/3+1)+' de '+pg:'')+'</p><h2 class="rv" style="--d:1">'+(k?'Mais pontos que os números mostram':'O que os números mostram')+'</h2><div class="ig">'+ch.map((x,i)=>'<div class="ic rv" style="--d:'+(i+2)+'"><span class="tag t-'+x.tag+'">'+TAGN[x.tag]+'</span><strong>'+esc(x.t)+'</strong>'+esc(x.x)+'</div>').join('')+'</div></div>'})}
+    S.push({t:'Insights'+(pg>1?' '+(k/3+1)+'/'+pg:''),h:'<div class="sl"><p class="pk rv">Insights'+(pg>1?' · '+(k/3+1)+' de '+pg:'')+'</p><h2 class="rv" style="--d:1">'+(k?'Mais pontos que os números mostram':'O que os números mostram')+'</h2><div class="ig">'+ch.map((x,i)=>'<div class="ic rv" style="--d:'+(i+2)+'"><span class="tag t-'+x.tag+'">'+TAGN[x.tag]+'</span><strong>'+esc(x.t)+'</strong>'+esc(x.x)+'</div>').join('')+'</div></div>'})}
   const pr=INS.filter(x=>x.tag==='ate'||x.tag==='opo').slice(0,4);
   if(pr.length)S.push({t:'Onde agir primeiro',h:'<div class="sl"><p class="pk rv">Prioridades</p><h2 class="rv" style="--d:1">Onde agir primeiro</h2><div class="act">'+pr.map((x,i)=>'<div class="rv" style="--d:'+(i+2)+'"><span class="tag t-'+x.tag+'">'+(x.tag==='opo'?'Ampliar':'Corrigir')+'</span><span><strong>'+esc(x.t)+'</strong>'+esc(x.x)+'</span></div>').join('')+'</div></div>'});
   return S}
@@ -1073,7 +1073,7 @@ document.addEventListener('keydown',e=>{if($('#pres').hidden)return;const k=e.ke
 const stRO=new ResizeObserver(()=>{const el=$('#stage .slide');if(el&&PS[PI]?.draw===presTrend)presTrend(el,false)});stRO.observe($('#stage'));
 
 document.body.classList.add('nodata');$('#presBtn').disabled=true;
-const secs=['inicio','visao','recortes','padroes','achados','dados'],NAMES={inicio:'Início',visao:'Visão geral',recortes:'Recortes',padroes:'Padrões',achados:'Achados',dados:'Base de dados'};
+const secs=['inicio','visao','recortes','padroes','insights','dados'],NAMES={inicio:'Início',visao:'Visão geral',recortes:'Recortes',padroes:'Padrões',insights:'Insights',dados:'Base de dados'};
 function spy(){let cur='inicio';for(const id of secs){const el=document.getElementById(id),a=document.querySelector('#nav a[href="#'+id+'"]');if(!el)continue;if(a)a.hidden=el.hidden;if(!el.hidden&&el.getBoundingClientRect().top<innerHeight*.3)cur=id}
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));$('#crumb').textContent='Dashboard / '+NAMES[cur]}
 let spyR=0;addEventListener('scroll',()=>{cancelAnimationFrame(spyR);spyR=requestAnimationFrame(spy)},{passive:true});

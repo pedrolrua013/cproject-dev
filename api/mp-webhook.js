@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
     const texto = modelo
       ? `Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu arquivo já está liberado: clique no botão abaixo para baixar a planilha. Ela abre no Excel e no Google Sheets, e a aba Como usar explica o passo a passo.`
       : `Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu acesso já está liberado: é só clicar no botão abaixo e carregar a sua planilha.`;
-    const extra = modelo ? '<p style="margin:0 0 12px;font-size:14px;color:#555">Quer transformar a planilha preenchida em painel com achados escritos e modo apresentação? Conheça o Lab Data: https://cproject.com.br/lab-data/</p>' : '';
+    const extra = modelo ? '<p style="margin:0 0 12px;font-size:14px;color:#555">Quer transformar a planilha preenchida em painel com insights escritos e modo apresentação? Conheça o Lab Data: https://cproject.com.br/lab-data/</p>' : '';
     if (email) tarefas.push(enviar({to: email, replyTo: process.env.CONTACT_TO || 'contato@cproject.com.br', subject: modelo ? `Seu ${prod.titulo} está pronto para baixar` : `Seu acesso ao ${prod.titulo} está liberado`, html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1D131E;line-height:1.55">
 <h2 style="margin:0 0 12px;color:#3B286F">Pagamento confirmado!</h2>
 <p style="margin:0 0 12px">${ola} ${texto}</p>
