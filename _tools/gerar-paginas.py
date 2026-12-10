@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '41'
+VERSAO = '42'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -40,17 +40,41 @@ WA_ICON = re.search(r'<svg.*?</svg>', (PARTES / 'whatsapp-flutuante.html').read_
 
 # ---------------------------------------------------------------- linhas
 LINHAS = [
-    # slug, nome, símbolo, problema, descrição, gancho
+    # slug, nome comum, símbolo, problema, descrição, gancho, marca
     ('/sites-e-landing-pages/', 'Sites e landing pages', 'isotipo', 'Ser encontrado e escolhido',
-     'Landing pages e sites completos, rápidos no celular e prontos para o Google.', 'A partir de 2x de R$ 500,00'),
-    ('/sistemas-lab/', 'Sistemas Lab', 'quadrado', 'Organizar agenda e atendimento',
-     'Sistemas de gestão personalizados para nichos, como clínicas odontológicas e barbearias.', 'Pré-lançamento · lista aberta'),
-    ('/intelligence/', 'CProject Intelligence', 'asterisco', 'Ganhar tempo com IA',
-     'IA sob medida para a sua rotina e automações que tiram tarefa repetitiva da equipe.', 'Projeto sob medida'),
-    ('/growth/', 'CProject Growth', 'crescer', 'Atrair mais clientes',
-     'Tráfego pago e conteúdo para redes sociais com templates da sua marca.', 'R$ 500/mês · os dois por R$ 750'),
-    ('/data/', 'CProject Data', 'igual', 'Decidir com base em números',
-     'Dashboards sob medida com os seus dados, para acompanhar o que importa.', 'Lab Data por R$ 97 · sob medida'),
+     'Landing pages e sites completos, rápidos no celular e prontos para o Google.', 'A partir de 2x de R$ 500,00', ''),
+    ('/sistemas-lab/', 'Sistemas de gestão', 'quadrado', 'Organizar agenda e atendimento',
+     'Sistemas por assinatura feitos para a rotina de cada nicho, como clínicas odontológicas e barbearias.', 'Pré-lançamento · lista aberta', 'Sistemas Lab'),
+    ('/intelligence/', 'IA e automação', 'asterisco', 'Ganhar tempo com IA',
+     'IA sob medida para a sua rotina e automações que tiram tarefa repetitiva da equipe.', 'Projeto sob medida', 'CProject Intelligence'),
+    ('/growth/', 'Tráfego e conteúdo', 'crescer', 'Atrair mais clientes',
+     'Anúncios no Google e nas redes sociais e 12 posts por mês com templates da sua marca.', 'R$ 500/mês · os dois por R$ 750', 'CProject Growth'),
+    ('/data/', 'Dashboards e BI', 'igual', 'Decidir com base em números',
+     'Painéis sob medida com os seus dados, para acompanhar vendas, custos e metas.', 'Sob orçamento', 'CProject Data'),
+    ('/lab-data/', 'Lab Data', 'barra', 'Transformar planilha em painel',
+     'Carregue o Excel e receba indicadores, gráficos e insights escritos, prontos para a reunião.', 'R$ 97 · compra na hora', 'Produto digital'),
+]
+
+# menu do topo: rótulo, página, símbolo, título do painel, descrição, itens (nome, descrição, selo, link)
+MENU = [
+    ('Sites', '/sites-e-landing-pages/', 'isotipo', 'Sites e landing pages', 'Sites rápidos no celular, prontos para o Google e para o WhatsApp.', [
+        ('Landing Page Personalizada', 'Página única sob medida para a sua oferta', '2x de R$ 500', '/sites-e-landing-pages/#sites'),
+        ('Site Institucional + Painel', 'Várias páginas e painel para editar o conteúdo', '2x de R$ 997', '/sites-e-landing-pages/#sites'),
+        ('Hospedagem e manutenção', 'Domínio, segurança e ajustes quando precisar', 'R$ 50/mês', '/sites-e-landing-pages/#sites')]),
+    ('Sistemas', '/sistemas-lab/', 'quadrado', 'Sistemas de gestão · Sistemas Lab', 'Sistemas por assinatura feitos para a rotina de cada nicho.', [
+        ('Sorrirmos', 'Clínicas odontológicas: agenda e marcação pelo WhatsApp', 'Pré-lançamento', '/sistemas-lab/#sorrirmos'),
+        ('Cortando', 'Barbearias e salões de beleza', 'Em breve', '/sistemas-lab/#cortando')]),
+    ('IA e automação', '/intelligence/', 'asterisco', 'IA e automação · CProject Intelligence', 'IA criada para a rotina da sua equipe e tarefas repetitivas rodando sozinhas.', [
+        ('IA sob medida', 'Criada com a sua equipe, a partir dos seus processos', 'Sob orçamento', '/intelligence/#intelligence'),
+        ('Automações', 'Atendimento, lembretes e integrações, inclusive no WhatsApp', 'Sob orçamento', '/intelligence/#intelligence')]),
+    ('Tráfego', '/growth/', 'crescer', 'Tráfego e conteúdo · CProject Growth', 'Anúncios no Google e nas redes e conteúdo com a cara da sua marca.', [
+        ('Tráfego pago', 'Campanhas no Google e nas redes sociais', 'R$ 500/mês', '/growth/#growth'),
+        ('Conteúdo', '12 posts por mês com templates da sua marca', 'R$ 500/mês', '/growth/#growth'),
+        ('Tráfego + conteúdo', 'Os dois juntos', 'R$ 750/mês', '/growth/#growth')]),
+    ('Dashboards', '/data/', 'igual', 'Dashboards e BI · CProject Data', 'Os números da empresa num painel só, sem relatório feito à mão.', [
+        ('Lab Data', 'Sua planilha vira dashboard. Compra na hora', 'R$ 97', '/lab-data/'),
+        ('Modelos de planilha', 'Planilhas com painel pronto, grátis e completas', 'A partir de grátis', '/lab-data/#modelos'),
+        ('Painel sob medida', 'Ligado ao seu sistema ou à sua planilha', 'Sob orçamento', '/data/')]),
 ]
 
 
@@ -58,28 +82,34 @@ LINHAS = [
 def cabecalho(atual):
     def cur(p):
         return ' aria-current="page"' if p == atual else ''
-    menu = LINHAS + [('/lab-data/', 'Lab Data', 'barra')]
-    sub = ''.join(f'<li><a href="{p}"{cur(p)}>{icone(s, "ic-s")}{n}</a></li>' for p, n, s, *_ in menu)
-    sol = ' aria-current="true"' if atual in [l[0] for l in menu] else ''
+    itens = []
+    for rot, pag, sym, tit, desc, subs in MENU:
+        ativo = ' aria-current="true"' if atual == pag or (pag == '/data/' and atual == '/lab-data/') else ''
+        lis = ''.join(f'<li><a href="{h}"><span class="mm-n">{n}</span><span class="mm-x">{x}</span><em>{t}</em></a></li>' for n, x, t, h in subs)
+        itens.append(f'''<li class="mm"><a class="mm-a" href="{pag}"{ativo}><span class="mm-r">{icone(sym, "ic-s")}{rot}</span><span class="mm-d">{desc}</span></a>
+<div class="mm-p"><a class="mm-h" href="{pag}">{icone(sym, "ic-s")}<span><b>{tit}</b><span>{desc}</span></span><span class="mm-ver">Ver página {SETA}</span></a><ul>{lis}</ul></div></li>''')
+    menu = ''.join(itens) + f'<li><a class="mm-a" href="/#portfolio"><span class="mm-r">Portfólio</span><span class="mm-d">Sites e projetos que já estão no ar</span></a></li>'
+    menu += f'<li class="mm-cta"><a class="btn" href="/consultoria/" data-origem="menu">Consultoria gratuita</a><a class="btn o" href="{wa("Olá! Vim pelo site da CProject Lab e quero um orçamento.")}" target="_blank" rel="noopener" data-origem="menu">{WA_ICON}Falar no WhatsApp</a></li>'
     return f'''<a class="skip" href="#conteudo">Pular para o conteúdo</a><header class="nav" id="topo">
   <div class="in">
     <a class="logo" href="/" aria-label="CProject Lab, página inicial"><img src="/assets/brand/logo.svg" width="134" height="47" alt="CProject Lab"></a>
     <button class="burg" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <ul id="menu"><li><a href="/consultoria/"{cur('/consultoria/')}>Consultoria</a></li><li class="dd"><a href="/#solucoes"{sol}>Soluções</a><ul class="sub" aria-label="Soluções">{sub}</ul></li><li><a href="/#portfolio">Portfólio</a></li></ul>
-    <a class="btn nb" href="/consultoria/#formulario" data-origem="nav">Consultoria gratuita</a>
+    <ul id="menu">{menu}</ul>
+    <a class="nw" href="{wa("Olá! Vim pelo site da CProject Lab e quero um orçamento.")}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp" data-origem="nav">{WA_ICON}</a>
+    <a class="btn nb" href="/consultoria/"{cur('/consultoria/')} data-origem="nav">Consultoria gratuita</a>
   </div>
 </header>'''
 
 
 def rodape():
-    sol = ''.join(f'<li><a href="{p}">{n}</a></li>' for p, n, *_ in LINHAS) + '<li><a href="/lab-data/">Lab Data</a></li>'
+    sol = ''.join(f'<li><a href="{p}">{n}</a></li>' for p, n, *_ in LINHAS)
     cnpj = f'<span>CNPJ {CNPJ}</span>' if CNPJ else ''
     return f'''<footer>
   <div class="in">
     <div class="fg">
       <div><a class="logo" href="/" aria-label="CProject Lab, página inicial"><img src="/assets/brand/logo.svg" width="134" height="47" alt="CProject Lab"></a>
         <p>Um laboratório que estuda o seu negócio e desenvolve as soluções que fazem ele crescer.</p><p class="f-loc">Baixada Santista, SP · atendimento em todo o Brasil</p></div>
-      <div><h3 class="fh">Soluções</h3><ul><li><a href="/consultoria/">CProject Consulting</a></li>{sol}</ul></div>
+      <div><h3 class="fh">Soluções</h3><ul><li><a href="/consultoria/">Consultoria gratuita</a></li>{sol}</ul></div>
       <div><h3 class="fh">Empresa</h3><ul><li><a href="/#portfolio">Portfólio</a></li><li><a href="/#quem-somos">Quem somos</a></li><li><a href="/sistemas-lab/#sorrirmos">Sorrirmos</a></li><li><a href="/sistemas-lab/#cortando">Cortando</a></li><li><a href="/politica-de-privacidade/">Política de privacidade</a></li></ul></div>
       <div><h3 class="fh">Contato</h3><ul><li><a href="{wa('Olá! Vim pelo site da CProject Lab.')}" target="_blank" rel="noopener" data-origem="rodape">WhatsApp +55 (11) 99754-6685</a></li><li><a href="mailto:contato@cproject.com.br">contato@cproject.com.br</a></li><li><a href="https://instagram.com/cproject.lab" target="_blank" rel="noopener">@cproject.lab</a></li></ul></div>
     </div>
@@ -89,10 +119,13 @@ def rodape():
 
 
 # ---------------------------------------------------------------- componentes
-def topo(eb, h1, lead, ctas, sym, trilha=True):
+def topo(eb, h1, lead, ctas, sym, trilha=True, vis=None):
     bc = f'<nav aria-label="Trilha"><ol class="bc"><li><a href="/">Início</a></li><li aria-current="page">{eb}</li></ol></nav>' if trilha else ''
     bts = ''.join(f'<a class="btn{" o" if i else ""}" href="{h}"{" target=\"_blank\" rel=\"noopener\"" if h.startswith("http") else ""} data-origem="topo">{t}</a>' for i, (t, h) in enumerate(ctas))
-    return f'<section class="ph sy-{sym}" aria-labelledby="h1"><div class="in">{bc}<span class="eb">{eb}</span><h1 id="h1">{h1}</h1><p class="lead">{lead}</p><div class="ctas">{bts}</div></div></section>'
+    txt = f'{bc}<span class="eb">{eb}</span><h1 id="h1">{h1}</h1><p class="lead">{lead}</p><div class="ctas">{bts}</div>'
+    if vis:
+        return f'<section class="ph ph-v" aria-labelledby="h1"><div class="in ph-g"><div class="ph-t">{txt}</div><div class="ph-pv" aria-hidden="true">{vis}</div></div></section>'
+    return f'<section class="ph sy-{sym}" aria-labelledby="h1"><div class="in">{txt}</div></section>'
 
 
 def etapas(eb, titulo, texto, passos, cls='sec light'):
@@ -142,7 +175,7 @@ NOTA_CONSULTORIA = 'Não sabe se é a solução certa? <a href="/consultoria/">C
 
 # ---------------------------------------------------------------- home
 FAQ_HOME = [
-    ('O que a CProject Lab faz?', 'Somos um laboratório que estuda soluções para potencializar negócios. Além da consultoria CProject Consulting, temos cinco linhas que podem ser contratadas separadamente: sites e landing pages, Sistemas Lab, CProject Intelligence (IA e automações), CProject Growth (tráfego pago e conteúdo para redes sociais) e CProject Data (dashboards e BI).'),
+    ('O que a CProject Lab faz?', 'Criamos sites e landing pages, sistemas de gestão por assinatura (Sistemas Lab), IA e automações (CProject Intelligence), tráfego pago e conteúdo para redes sociais (CProject Growth) e dashboards (CProject Data e Lab Data). Cada solução pode ser contratada separadamente, e a consultoria gratuita ajuda a escolher por onde começar.'),
     ('Posso contratar só uma solução?', 'Sim. Cada solução pode ser contratada separadamente. A consultoria é indicada para quem ainda não sabe por onde começar ou quer um plano completo.'),
     ('Como funciona a consultoria gratuita?', 'Começa com uma entrevista inicial gratuita, em que entendemos o negócio, os fluxos, o que já existe e onde você quer chegar. Depois analisamos tudo e entregamos um plano de ação com as soluções recomendadas e o orçamento de cada uma.'),
     ('A entrevista inicial tem custo?', 'Não. A entrevista inicial é gratuita e sem compromisso de contratação.'),
@@ -177,37 +210,70 @@ PREVIAS = {
     '/data/': '<span class="pv pv-data" aria-hidden="true"><span class="pv-kpis">'
         + ''.join(f'<span><small>{k}</small><i style="width:{w}%"></i></span>' for k, w in [('Faturamento', 70), ('Clientes', 55), ('Ticket médio', 62)])
         + '</span><span class="pv-chart">' + ''.join(f'<i style="height:{h}%"></i>' for h in [35, 48, 42, 60, 56, 72, 68, 85]) + '</span></span>',
+    '/lab-data/': '<span class="pv pv-lab" aria-hidden="true"><span class="pv-win">' + _nav('lab-data · vendas-exemplo.xlsx')
+        + '<img src="/assets/labdata/poster-720.webp" alt="" width="720" height="450" loading="lazy"></span></span>',
+    '/consultoria/': '<span class="pv pv-plan" aria-hidden="true"><span class="pp-h"><b>Plano de ação</b><span>Sua empresa</span></span>'
+        + ''.join(f'<span class="pp-r"><b>0{i + 1}</b><span>{a}</span><em class="pp-{c}">{t}</em></span>' for i, (a, t, c) in enumerate([
+            ('Site novo com botão de WhatsApp', 'Prioridade', 'a'), ('Agenda com confirmação automática', 'Próximo passo', 'b'), ('Painel de vendas do mês', 'Em seguida', 'c')]))
+        + '<span class="pp-f">Orçamento de cada solução incluso</span></span>',
 }
 
 
+def hero_home():
+    curto = {'/sites-e-landing-pages/': 'A partir de 2x de R$ 500', '/sistemas-lab/': 'Para clínicas e barbearias', '/intelligence/': 'Sob medida para a sua rotina',
+             '/growth/': 'A partir de R$ 500/mês', '/data/': 'Lab Data por R$ 97'}
+    tiles = ''.join(f'<li><a href="{p}"><span class="hx-i">{icone(sym)}</span><span><b>{n}</b><small>{curto[p]}</small></span></a></li>'
+                    for p, n, sym, *_ in LINHAS[:5])
+    agenda = ''.join(f'<span class="pv-row{c}"><b>{h}</b><span>{n}</span><em>{st}</em></span>' for h, n, st, c in [
+        ('09:00', 'Ana S.', 'Confirmado', ''), ('10:30', 'Carlos L.', 'Confirmado', ''), ('14:00', 'Marina A.', 'Novo', ' pv-new')])
+    barras = ''.join(f'<i style="height:{h}%"></i>' for h in [30, 42, 38, 55, 50, 68, 82])
+    return f'''<section class="hero hx" aria-labelledby="h1">
+  <canvas class="lab" data-lab="leve" aria-hidden="true"></canvas>
+  <div class="in hx-g">
+    <div class="hx-t">
+      <span class="eb">Baixada Santista e todo o Brasil</span>
+      <h1 id="h1">Sites, sistemas e IA para o seu negócio <em class="g">vender mais</em>.</h1>
+      <p class="lead">Criamos o site que traz o cliente, o sistema que organiza o atendimento, a IA que tira tarefa da equipe e os anúncios que enchem a agenda. Escolha a solução ou comece pela consultoria gratuita.</p>
+      <div class="ctas"><a class="btn" href="{wa('Olá! Vim pelo site da CProject Lab e quero um orçamento.')}" target="_blank" rel="noopener" data-origem="hero">{WA_ICON}Pedir orçamento no WhatsApp</a><a class="btn o" href="/consultoria/" data-origem="hero">Consultoria gratuita</a></div>
+    </div>
+    <div class="hx-v" aria-hidden="true">
+      <span class="hx-win pv-win">{_nav('gelomac.com.br')}<img src="/assets/portfolio/pf-gelomac-560.webp" alt="" width="560" height="1050" fetchpriority="high"></span>
+      <span class="hx-c hx-ag"><span class="pv-app"><span class="pv-ah">Agenda · hoje</span>{agenda}</span></span>
+      <span class="hx-c hx-wa pv-chat"><span>Queria marcar uma limpeza</span><span class="bot">Marcado: quinta às 14h ✓</span></span>
+      <span class="hx-c hx-gr"><small>Contatos pelo site</small><span class="hx-b">{barras}</span></span>
+    </div>
+    <ul class="hx-s" aria-label="Soluções">{tiles}</ul>
+  </div>
+</section>'''
+
+
 def home():
-    cards = ''.join(f'''<a class="sol-c rv" href="{p}">{PREVIAS[p]}<span class="sol-h"><span class="sol-i">{icone(s)}</span><span class="sol-l">{n}</span></span><h3>{prob}</h3><p>{d}</p><span class="sol-f"><b>{g}</b><span class="sol-go">Ver solução {SETA}</span></span></a>''' for p, n, s, prob, d, g in LINHAS)
+    cards = ''.join(f'''<a class="sol-c rv" href="{p}">{PREVIAS[p]}<span class="sol-h"><span class="sol-i">{icone(s)}</span><span class="sol-l">{n}{f' <small>· {m}</small>' if m else ''}</span></span><h3>{prob}</h3><p>{d}</p><span class="sol-f"><b>{g}</b><span class="sol-go">{'Comprar' if p == '/lab-data/' else 'Ver solução'} {SETA}</span></span></a>''' for p, n, s, prob, d, g, m in LINHAS)
     solucoes = f'''<section class="sec light" id="solucoes" aria-labelledby="t-sol">
   <div class="in">
-    <div class="hd rv"><span class="eb">Soluções individuais</span><h2 id="t-sol">O que o seu negócio <em class="g">precisa resolver</em>?</h2><p>Escolha pelo problema. Cada solução pode ser contratada sozinha, e na consultoria gratuita a gente indica a combinação certa.</p></div>
+    <div class="hd rv"><span class="eb">Soluções</span><h2 id="t-sol">O que o seu negócio <em class="g">precisa resolver</em>?</h2><p>Escolha pelo problema. Cada solução pode ser contratada sozinha, com preço claro. Não sabe por onde começar? A <a href="/consultoria/">consultoria é gratuita</a>.</p></div>
     <div class="sol">{cards}</div>
   </div>
 </section>'''
-    destaque = f'''<section class="sec teal" id="sistemas-lab" aria-labelledby="t-dest">
-  <div class="in dest">
-    <div class="rv"><span class="eb">Sistemas Lab</span><h2 id="t-dest">Sistemas de gestão feitos <em class="g">para o seu nicho</em></h2><p>Cada Sistema Lab nasce do estudo da rotina de um segmento e já vem com o que aquele negócio precisa. Funciona por assinatura, sem projeto do zero. O Sorrirmos, para clínicas odontológicas, está em pré-lançamento.</p><div class="ctas"><a class="btn" href="/sistemas-lab/">Conhecer os Sistemas Lab</a></div></div>
-    <div class="dest-c rv">
-      <a class="dest-i" href="/sistemas-lab/#sorrirmos"><span class="mk"><b style="background:#8E80EF">S</b><span><span class="sl-n">Sorrirmos</span><span class="sl-x">Clínicas e consultórios odontológicos</span></span></span><span class="sl-m">Pré-lançamento</span>{SETA}</a>
-      <a class="dest-i" href="/sistemas-lab/#cortando"><span class="mk"><b style="background:#D9468A">C</b><span><span class="sl-n">Cortando</span><span class="sl-x">Barbearias e salões de beleza</span></span></span><span class="sl-m">Em desenvolvimento</span>{SETA}</a>
-      <a class="dest-i dest-n" href="/sistemas-lab/#sistemas-lista"><span class="mk"><b style="background:var(--lav)">+</b><span><span class="sl-n">Próximo Sistema Lab</span><span class="sl-x">Sugira o seu segmento</span></span></span>{SETA}</a>
-    </div>
+    labdata = f'''<section class="sec teal ldh" id="lab-data" aria-labelledby="t-ldh">
+  <div class="in ldh-g">
+    <div class="rv"><span class="eb">Compre agora · Lab Data</span><h2 id="t-ldh">Sua planilha vira <em class="g">dashboard</em> em segundos</h2>
+      <p>Carregue o Excel e o Lab Data monta os indicadores, os gráficos, os insights escritos e uma apresentação pronta para a reunião. Tudo no navegador, sem instalar nada.</p>
+      <div class="ldh-pr"><span>de <s>R$ 497</s> por</span><b><small>R$</small>97</b><em>preço de lançamento</em></div>
+      <div class="ctas"><a class="btn" href="/checkout/?p=lab-data" data-origem="home-labdata" data-plano="Lab Data">Quero o Lab Data por R$ 97</a><a class="btn o" href="/lab-data/">Ver como funciona</a></div></div>
+    <a class="ldh-v rv" href="/lab-data/" aria-label="Ver o Lab Data"><span class="pv-win">{_nav('lab-data · vendas-exemplo.xlsx')}<img src="/assets/labdata/poster-720.webp" alt="" width="720" height="450" loading="lazy"></span></a>
   </div>
 </section>'''
-    clientes = ''.join(f'<li>{c}</li>' for c in CLIENTES)
     equipe = f'''<section class="sec light" id="quem-somos" aria-labelledby="t-eq">
   <div class="in">
-    <div class="hd rv"><span class="eb">Quem constrói</span><h2 id="t-eq">Gente de verdade <em class="g">do outro lado</em></h2><p>Você conversa direto com quem desenvolve: desenvolvimento, negócios e marketing no mesmo time, do primeiro contato ao suporte.</p></div>
+    <div class="hd rv"><span class="eb">Quem somos</span><h2 id="t-eq">Gente de verdade <em class="g">do outro lado</em></h2><p>Somos um laboratório que estuda soluções para potencializar negócios: antes de indicar tecnologia, entendemos como a sua empresa funciona. E você conversa direto com quem desenvolve, do primeiro contato ao suporte.</p><p class="slog">Testar. <span>Desenvolver.</span> Inovar.</p></div>
     {parte('equipe-cards.html')}
   </div>
 </section>'''
-    return '\n\n'.join([parte('hero.html'), parte('band.html'), parte('consultoria.html'), solucoes, destaque,
+    consult = parte('consultoria.html').replace('<span class="eb">CProject Consulting</span>', '<span class="eb">Não sabe por onde começar?</span>')
+    return '\n\n'.join([hero_home(), solucoes,
                         parte('portfolio.html').replace('class="sec light" id="portfolio"', 'class="sec light white" id="portfolio"'),
-                        parte('manifesto.html').replace('id="lab"', 'id="manifesto"'), equipe,
+                        labdata, consult, equipe,
                         faq(FAQ_HOME, 'sec light white', 'Antes de conversar'),
                         formulario('Consultoria gratuita', 'Vamos entender o seu negócio?', 'Preencha o formulário e entramos em contato para marcar a entrevista inicial gratuita. Se preferir, fale direto pelos canais abaixo.', 'Consultoria gratuita', 'Quero a consultoria gratuita')])
 
@@ -235,9 +301,9 @@ def consultoria():
         ('Profissionais liberais', 'Consultórios, escritórios e autônomos que precisam de agenda, presença e tempo.'),
         ('Empresas B2B médias', 'Operações com processos internos que pedem sistema, dados e automação.')]) + '</ul>'
     return '\n\n'.join([
-        topo('CProject Consulting', 'Primeiro o negócio, <em class="g">depois</em> a tecnologia.',
+        topo('Consultoria gratuita', 'Primeiro o negócio, <em class="g">depois</em> a tecnologia.',
              'A consultoria completa da CProject Lab: entendemos como a sua empresa funciona, onde ela perde tempo e cliente, e entregamos um plano de ação com as soluções certas e o orçamento. A entrevista inicial é gratuita.',
-             [('Agendar minha consultoria gratuita', '#formulario'), ('Ver as soluções', '/#solucoes')], 'frasco'),
+             [('Agendar minha consultoria gratuita', '#formulario'), ('Ver as soluções', '/#solucoes')], 'frasco', vis=PREVIAS['/consultoria/']),
         etapas('Como funciona', 'Quatro etapas, <em class="g">um plano claro</em>', 'Do primeiro contato ao orçamento, sem jargão técnico e sem compromisso.', passos),
         f'<section class="sec light white" aria-labelledby="t-rec"><div class="in"><div class="hd rv"><span class="eb">O que você recebe</span><h2 id="t-rec">Tudo para decidir <em class="g">com segurança</em></h2></div><div class="sv s3">{recebe}</div></div></section>',
         f'<section class="sec teal" aria-labelledby="t-quem"><div class="in"><div class="hd rv"><span class="eb">Para quem é</span><h2 id="t-quem">Feita para quem quer crescer <em class="g">com método</em></h2></div>{quem}</div></section>',
@@ -264,7 +330,7 @@ PRODUTOS = {
              ('Como funciona o pagamento?', 'Projetos: 50% na aprovação da proposta e 50% na entrega. Mensalidades (hospedagem, gestão de tráfego e assinaturas) são cobradas todo mês. As formas de pagamento são informadas na proposta.')],
         form=('Sites e landing pages', 'Vamos criar o seu site?', 'Conte sobre o seu negócio e o que o site precisa ter. Respondemos com os próximos passos e o orçamento.', 'Quero um site')),
     '/sistemas-lab/': dict(
-        eb='Sistemas Lab', sym='quadrado', parte='linha-sistemas.html',
+        eb='Sistemas de gestão · Sistemas Lab', sym='quadrado', parte='linha-sistemas.html',
         h1='Sistemas feitos para <em class="g">o seu nicho</em>',
         lead='Os Sistemas Lab são sistemas de gestão personalizados para nichos específicos. Cada um nasce do estudo da rotina de um segmento, já vem com o que aquele tipo de negócio precisa e funciona por assinatura.',
         ctas=[('Entrar na lista de lançamento', '#formulario'), ('Ver os sistemas e planos', '#sistemas-lista')],
@@ -279,9 +345,9 @@ PRODUTOS = {
              ('O meu segmento não tem um Sistema Lab. E agora?', 'Conte para a gente: novos Sistemas Lab nascem de nichos com a mesma necessidade. Se for urgente, um sistema sob medida pode ser indicado na consultoria.')],
         form=('Sistemas Lab', 'Entre na lista de lançamento', 'Deixe o seu contato e avisamos primeiro quando o Sorrirmos e o Cortando abrirem as assinaturas. Se o seu nicho ainda não tem sistema, conte qual é.', 'Entrar na lista')),
     '/intelligence/': dict(
-        eb='CProject Intelligence', sym='asterisco', parte='linha-intelligence.html',
+        eb='IA e automação · CProject Intelligence', sym='asterisco', parte='linha-intelligence.html',
         h1='Inteligência artificial <em class="g">trabalhando</em> para o seu negócio',
-        lead='IA criada junto com a sua equipe e automações que tiram tarefa repetitiva do dia a dia. Packs prontos por profissão em breve.',
+        lead='IA criada junto com a sua equipe e automações que tiram tarefa repetitiva do dia a dia: o atendimento que responde sozinho no WhatsApp, o lembrete que sai na hora certa, o resumo do contrato em segundos.',
         ctas=[('Quero IA sob medida', '#formulario'), ('Ver as opções', '#intelligence')],
         passos_titulo='Como funciona o Intelligence Sob Medida',
         passos=[('Reuniões iniciais', 'Entendemos a rotina da equipe e onde a IA pode ajudar de verdade.'),
@@ -295,7 +361,7 @@ PRODUTOS = {
              ('Qual a diferença entre o pack pronto e o sob medida?', 'O pack pronto é feito para as tarefas comuns de uma profissão. O sob medida é criado em reuniões com a sua equipe, a partir dos seus documentos e processos.')],
         form=('CProject Intelligence', 'Vamos colocar a IA para trabalhar?', 'Conte quais tarefas mais tomam tempo da sua equipe. Respondemos com o caminho ideal: pack pronto, sob medida ou automação.', 'Quero falar sobre IA')),
     '/growth/': dict(
-        eb='CProject Growth', sym='crescer', parte='linha-growth.html',
+        eb='Tráfego e conteúdo · CProject Growth', sym='crescer', parte='linha-growth.html',
         h1='Mais clientes <em class="g">chegando até você</em>',
         lead='Tráfego pago no Google e nas redes sociais e conteúdo para o Instagram com templates da sua marca. Cada um por R$ 500 por mês, ou os dois juntos de R$ 1.000 por R$ 750 por mês.',
         ctas=[('Quero o Growth', '#formulario'), ('Ver os planos', '#growth')],
@@ -314,10 +380,10 @@ PRODUTOS = {
              ('Combina com um site novo?', 'Sim. Anúncio bom precisa de uma página que converta: sites e landing pages da CProject Lab já saem preparados para isso.')],
         form=('CProject Growth', 'Vamos trazer mais clientes?', 'Conte sobre o seu negócio, a região que você atende e se o interesse é tráfego, conteúdo ou os dois. Respondemos com os próximos passos.', 'Quero o Growth')),
     '/data/': dict(
-        eb='CProject Data', sym='igual', parte='linha-data.html',
+        eb='Dashboards e BI · CProject Data', sym='igual', parte='linha-data.html',
         h1='Decisões com base em <em class="g">dados</em>',
-        lead='Dashboards e BI que reúnem os números da empresa em um só lugar, sem montar relatório na mão toda semana.',
-        ctas=[('Quero um painel sob medida', '#formulario'), ('Ver as opções', '#data')],
+        lead='Dashboards e BI que reúnem os números da empresa em um só lugar, sem montar relatório na mão toda semana. Com planilha? O Lab Data transforma o seu Excel em painel por R$ 97.',
+        ctas=[('Quero um painel sob medida', '#formulario'), ('Conhecer o Lab Data · R$ 97', '/lab-data/')],
         passos=[('Briefing e proposta', 'Você conta quais números precisa acompanhar; enviamos a proposta e, com a aprovação, 50% de entrada.'),
                 ('Conexão dos dados', 'Ligamos o painel à sua planilha, sistema ou banco de dados.'),
                 ('Configuração', 'Ajustamos indicadores, gráficos e filtros ao seu jeito de decidir.'),
@@ -370,15 +436,16 @@ def pagespeed():
 
 def produto(path):
     d = PRODUTOS[path]
-    corpo = [topo(d['eb'], d['h1'], d['lead'], d['ctas'], d['sym'])] + ([showreel()] if path == '/sites-e-landing-pages/' else []) + [parte(d['parte'])]
-    if path == '/sites-e-landing-pages/':
-        corpo.append(pagespeed())
+    sites = path == '/sites-e-landing-pages/'
+    vis = None if sites else PREVIAS.get(path)
+    corpo = [topo(d['eb'], d['h1'], d['lead'], d['ctas'], d['sym'], vis=vis), parte(d['parte'])]
+    if sites:
+        corpo += [pagespeed(), showreel()]
     if 'extra' in d:
         corpo.append(d['extra']())
-    s1 = path == '/sites-e-landing-pages/'
     corpo.append(etapas('Como funciona', d.get('passos_titulo', 'Do primeiro contato <em class="g">ao resultado</em>'), 'Um processo simples, com você acompanhando cada etapa.', d['passos'],
-                        'sec light white' if s1 else 'sec light'))
-    corpo.append(faq(d['faq'], 'sec light' if s1 else 'sec light white'))
+                        'sec light white' if sites else 'sec light'))
+    corpo.append(faq(d['faq'], 'sec light' if sites else 'sec light white'))
     i, t, x, b = d['form']
     corpo.append(formulario(d['eb'], t, x, i, b, NOTA_CONSULTORIA))
     return '\n\n'.join(corpo)
@@ -457,7 +524,6 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="/assets/loader.js?v={VERSAO}"></script>
 <title>{titulo}</title>
 <meta name="description" content="{desc}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -473,7 +539,6 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
 <script type="application/ld+json">{ld}</script>
 </head>
 <body{xp_body}>
-{parte('loader.html')}
 {cabecalho(path)}
 <main id="conteudo">
 {corpo}
