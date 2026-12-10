@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '42'
+VERSAO = '43'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -224,11 +224,8 @@ def hero_home():
              '/growth/': 'A partir de R$ 500/mês', '/data/': 'Lab Data por R$ 97'}
     tiles = ''.join(f'<li><a href="{p}"><span class="hx-i">{icone(sym)}</span><span><b>{n}</b><small>{curto[p]}</small></span></a></li>'
                     for p, n, sym, *_ in LINHAS[:5])
-    agenda = ''.join(f'<span class="pv-row{c}"><b>{h}</b><span>{n}</span><em>{st}</em></span>' for h, n, st, c in [
-        ('09:00', 'Ana S.', 'Confirmado', ''), ('10:30', 'Carlos L.', 'Confirmado', ''), ('14:00', 'Marina A.', 'Novo', ' pv-new')])
-    barras = ''.join(f'<i style="height:{h}%"></i>' for h in [30, 42, 38, 55, 50, 68, 82])
     return f'''<section class="hero hx" aria-labelledby="h1">
-  <canvas class="lab" data-lab="leve" aria-hidden="true"></canvas>
+  <canvas class="lab" data-lab aria-hidden="true"></canvas>
   <div class="in hx-g">
     <div class="hx-t">
       <span class="eb">Baixada Santista e todo o Brasil</span>
@@ -236,12 +233,7 @@ def hero_home():
       <p class="lead">Criamos o site que traz o cliente, o sistema que organiza o atendimento, a IA que tira tarefa da equipe e os anúncios que enchem a agenda. Escolha a solução ou comece pela consultoria gratuita.</p>
       <div class="ctas"><a class="btn" href="{wa('Olá! Vim pelo site da CProject Lab e quero um orçamento.')}" target="_blank" rel="noopener" data-origem="hero">{WA_ICON}Pedir orçamento no WhatsApp</a><a class="btn o" href="/consultoria/" data-origem="hero">Consultoria gratuita</a></div>
     </div>
-    <div class="hx-v" aria-hidden="true">
-      <span class="hx-win pv-win">{_nav('gelomac.com.br')}<img src="/assets/portfolio/pf-gelomac-560.webp" alt="" width="560" height="1050" fetchpriority="high"></span>
-      <span class="hx-c hx-ag"><span class="pv-app"><span class="pv-ah">Agenda · hoje</span>{agenda}</span></span>
-      <span class="hx-c hx-wa pv-chat"><span>Queria marcar uma limpeza</span><span class="bot">Marcado: quinta às 14h ✓</span></span>
-      <span class="hx-c hx-gr"><small>Contatos pelo site</small><span class="hx-b">{barras}</span></span>
-    </div>
+    <div class="hx-v" aria-hidden="true"></div>
     <ul class="hx-s" aria-label="Soluções">{tiles}</ul>
   </div>
 </section>'''
