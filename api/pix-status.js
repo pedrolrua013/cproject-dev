@@ -1,5 +1,5 @@
 // Consulta a situação de uma order Pix criada pelo checkout (o navegador pergunta a cada poucos segundos).
-const {mp, token, resumo, idOk, PRODUTOS} = require('./_mp');
+const {mp, token, resumo, idOk, produto} = require('./_mp');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
   try {
     const o = await mp(`/v1/orders/${encodeURIComponent(id)}`);
     const [slug] = String(o.external_reference || '').split('_');
-    if (!PRODUTOS[slug]) return res.status(404).json({ok: false});
+    if (!produto(slug)) return res.status(404).json({ok: false});
     return res.status(200).json({ok: true, ...resumo(o)});
   } catch (e) {
     return res.status(e.status === 404 ? 404 : 502).json({ok: false});

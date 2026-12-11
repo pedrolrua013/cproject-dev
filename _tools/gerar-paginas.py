@@ -23,8 +23,31 @@ WHATS = '5511997546685'
 SYM = json.loads((RAIZ / '_tools' / 'simbolos.json').read_text())
 
 
+# Preços dos produtos vendidos no checkout: a fonte única é api/_produtos.js (o mesmo arquivo que cobra no Pix).
+# Nos textos e nas partes, escreva {{preco:slug}} e {{de:slug}} (ex.: {{preco:sobra}} vira 97).
+def _precos():
+    txt = (RAIZ / 'api' / '_produtos.js').read_text(encoding='utf-8')
+    out = {}
+    for m in re.finditer(r"'([a-z0-9-]+)':\s*\{(.*?)\n  \}", txt, re.S):
+        v = re.search(r'\bvalor:\s*([\d.]+)', m.group(2)); d = re.search(r'\bde:\s*([\d.]+)', m.group(2))
+        out[m.group(1)] = (float(v.group(1)), float(d.group(1)) if d else None)
+    return out
+
+
+PRECOS = _precos()
+
+
+def reais(v):
+    t = f'{v:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
+    return t[:-3] if t.endswith(',00') else t
+
+
+def com_precos(t):
+    return re.sub(r'\{\{(preco|de):([a-z0-9-]+)\}\}', lambda m: reais(PRECOS[m.group(2)][0 if m.group(1) == 'preco' else 1]), t)
+
+
 def parte(nome):
-    return (PARTES / nome).read_text(encoding='utf-8').strip()
+    return com_precos((PARTES / nome).read_text(encoding='utf-8').strip())
 
 
 def wa(txt):
@@ -50,7 +73,7 @@ LINHAS = [
     ('/growth/', 'CProject Growth', 'crescer', 'Atrair mais clientes',
      'Tráfego pago e conteúdo para redes sociais com templates da sua marca.', 'R$ 500/mês · os dois por R$ 750'),
     ('/data/', 'CProject Data', 'igual', 'Decidir com base em números',
-     'Dashboards sob medida com os seus dados, para acompanhar o que importa.', 'Lab Data por R$ 97 · sob medida'),
+     'Dashboards sob medida com os seus dados, para acompanhar o que importa.', 'Lab Data por R$ {{preco:lab-data}} · sob medida'),
 ]
 
 
@@ -435,9 +458,9 @@ SERVICOS = {
     '/growth/': ('Gestão de tráfego pago e marketing de conteúdo', 'Campanhas no Google e nas redes sociais e 12 posts personalizados por mês com templates da marca.',
                  [('Growth Tráfego', 500, True), ('Growth Conteúdo', 500, True), ('Growth Tráfego + Conteúdo', 750, True)]),
     '/lab-data/': ('Dashboard automático para planilhas', 'Dashboard que lê planilhas Excel ou CSV e gera KPIs, gráficos, achados escritos e modo apresentação.',
-                   [('CProject Lab Data · preço de lançamento', 97, False)]),
+                   [('CProject Lab Data · preço de lançamento', PRECOS['lab-data'][0], False)]),
     '/sobra/': ('Aplicativo de orçamento doméstico', 'Aplicativo de finanças pessoais que mostra quanto a pessoa pode gastar por dia, com cartões, contas fixas, metas, relatórios e agentes de alerta.',
-                [('Sobra. · preço de lançamento', 97, False)]),
+                [('Sobra. · preço de lançamento', PRECOS['sobra'][0], False)]),
     '/data/': ('Business intelligence e dashboards', 'Dashboards e BI sob medida, templates por segmento e integração de dados.', None),
 }
 
@@ -503,7 +526,7 @@ FAQ_LABDATA = [
 
 
 def labdata():
-    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Sua próxima reunião começa <em class="g">com o painel pronto</em></h2><p>De R$ 497 por R$ 97 no lançamento.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=lab-data" data-origem="fim" data-plano="Lab Data">Quero o Lab Data por R$ 97</a></div></div></section>'
+    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Sua próxima reunião começa <em class="g">com o painel pronto</em></h2><p>De R$ {{de:lab-data}} por R$ {{preco:lab-data}} no lançamento.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=lab-data" data-origem="fim" data-plano="Lab Data">Quero o Lab Data por R$ {{preco:lab-data}}</a></div></div></section>'
     return parte('lab-data.html') + faq(FAQ_LABDATA) + fim
 
 
@@ -513,14 +536,14 @@ FAQ_SOBRA = [
     ('Como o Sobra. calcula quanto posso gastar por dia?', 'Ele soma o que você recebe no mês, desconta contas fixas, faturas, o que vai para as metas e o que já foi gasto no dia a dia, e divide o resto pelos dias que faltam até o fim do mês.'),
     ('Recebo em mais de uma data. Funciona para mim?', 'Funciona. Você cadastra cada recebimento com o seu dia, por exemplo salário no dia 30 e adiantamento no dia 15, e o Sobra. considera os dois.'),
     ('Onde ficam os meus dados?', 'Os lançamentos ficam salvos no próprio aparelho, no navegador que você usa. Você pode fazer backup em arquivo a qualquer momento e restaurar em outro aparelho.'),
-    ('Tem mensalidade?', 'Não. O pagamento é único: você paga R$ 97 uma vez e usa sem mensalidade.'),
+    ('Tem mensalidade?', 'Não. O pagamento é único: você paga R$ {{preco:sobra}} uma vez e usa sem mensalidade.'),
     ('E se eu não gostar?', 'Você tem 7 dias de garantia. Peça o reembolso pelo WhatsApp ou pelo e-mail contato@cproject.com.br e devolvemos o valor integral.'),
     ('Como faço a compra?', 'Clique em comprar, preencha seus dados no checkout seguro e pague com Pix pelo Mercado Pago. Assim que o pagamento é aprovado, o seu link de acesso pessoal aparece na tela e chega no seu e-mail.'),
 ]
 
 
 def sobra():
-    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Comece o próximo mês <em class="g">sabendo quanto vai sobrar</em></h2><p>De R$ 297 por R$ 97, pagamento único. Garantia de 7 dias.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=sobra" data-origem="fim" data-plano="Sobra">Quero o Sobra. por R$ 97</a></div></div></section>'
+    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Comece o próximo mês <em class="g">sabendo quanto vai sobrar</em></h2><p>De R$ {{de:sobra}} por R$ {{preco:sobra}}, pagamento único. Garantia de 7 dias.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=sobra" data-origem="fim" data-plano="Sobra">Quero o Sobra. por R$ {{preco:sobra}}</a></div></div></section>'
     return parte('sobra.html') + faq(FAQ_SOBRA) + fim
 
 
@@ -546,11 +569,11 @@ PAGINAS = [
     ('/data/', 'Dashboards e BI para empresas · CProject Data',
      'Dashboards e BI sob medida, templates por segmento e integração dos seus dados para acompanhar vendas, custos e metas e decidir com base em números.',
      'CProject Data', lambda: produto('/data/'), 'data', PRODUTOS['/data/']['faq']),
-    ('/lab-data/', 'Lab Data: planilha vira dashboard · R$ 97 · CProject',
-     'Envie sua planilha de Excel e receba um dashboard com KPIs, gráficos, achados escritos e modo apresentação. De R$ 497 por R$ 97 no lançamento.',
+    ('/lab-data/', 'Lab Data: planilha vira dashboard · R$ {{preco:lab-data}} · CProject',
+     'Envie sua planilha de Excel e receba um dashboard com KPIs, gráficos, achados escritos e modo apresentação. De R$ {{de:lab-data}} por R$ {{preco:lab-data}} no lançamento.',
      'CProject Lab Data', labdata, 'lab-data', FAQ_LABDATA),
-    ('/sobra/', 'Sobra.: saiba quanto pode gastar hoje · R$ 97 · CProject',
-     'Aplicativo de orçamento doméstico que mostra quanto você pode gastar por dia, com cartões, contas fixas, metas e alertas. Sem mensalidade: de R$ 297 por R$ 97.',
+    ('/sobra/', 'Sobra.: saiba quanto pode gastar hoje · R$ {{preco:sobra}} · CProject',
+     'Aplicativo de orçamento doméstico que mostra quanto você pode gastar por dia, com cartões, contas fixas, metas e alertas. Sem mensalidade: de R$ {{de:sobra}} por R$ {{preco:sobra}}.',
      'Sobra.', sobra, 'sobra', FAQ_SOBRA),
 ]
 
@@ -559,7 +582,7 @@ def main():
     for path, titulo, desc, nome, fn, og, faqs in PAGINAS:
         destino = RAIZ / (path.strip('/') or '.') / 'index.html'
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(pagina(path, titulo, desc, nome, fn(), og, faqs), encoding='utf-8')
+        destino.write_text(com_precos(pagina(path, titulo, desc, nome, fn(), og, faqs)), encoding='utf-8')
         print('ok', path)
     for arq, path in [('404.html', '/404'), ('politica-de-privacidade/index.html', '/politica-de-privacidade/')]:
         p = RAIZ / arq

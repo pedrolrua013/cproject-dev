@@ -1,4 +1,7 @@
-/* Sobra. · página de venda: herda o palco do Lab Data (labdata.css) e soma o destaque verde-menta do produto */
+/* Sobra. · página de venda: herda o palco do Lab Data (labdata.css) e soma o destaque verde-menta do produto.
+   Dependência de propósito: as páginas de produto do Lab dividem labdata.css e labdata.js (seções .sec, .ld-*, revelação ao rolar).
+   A página /sobra/ precisa carregar, nesta ordem: site.css, labdata.css, sobra.css e labdata.js (o gerar-paginas.py já faz isso).
+   Mudou algo em labdata.css? Confira também /sobra/. */
 .pg-sobra{--sb:#7CF0B0;--sb-soft:rgba(124,240,176,.12)}
 .pg-sobra em.g{background:linear-gradient(90deg,#C3B1D7,#8F72DD 40%,#7CF0B0 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pg-sobra .ld-price .por b{background:linear-gradient(180deg,#fff,#7CF0B0);-webkit-background-clip:text;background-clip:text;color:transparent}

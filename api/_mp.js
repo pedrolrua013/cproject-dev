@@ -4,6 +4,8 @@ const PRODUTOS = require('./_produtos');
 const {linkEntrega} = require('./_licenca');
 
 const API = 'https://api.mercadopago.com';
+// Só aceita produtos do catálogo: "constructor", "__proto__" e afins não existem aqui.
+const produto = slug => (typeof slug === 'string' && Object.prototype.hasOwnProperty.call(PRODUTOS, slug)) ? PRODUTOS[slug] : null;
 const token = () => process.env.MP_ACCESS_TOKEN || '';
 
 async function mp(caminho, opts = {}) {
@@ -36,7 +38,7 @@ function situacao(o) {
 // Resumo público de uma order: nunca devolve dados do comprador.
 function resumo(o) {
   const [slug] = String(o.external_reference || '').split('_');
-  const prod = PRODUTOS[slug];
+  const prod = produto(slug);
   const status = situacao(o);
   return {
     id: o.id, status, produto: slug, valor: Number(o.total_amount),
@@ -47,8 +49,23 @@ function resumo(o) {
 const idOk = id => /^[A-Za-z0-9]{6,40}$/.test(String(id || ''));
 const uuid = () => crypto.randomUUID();
 
-// O GET /v1/orders não devolve o e-mail do comprador, então ele vai codificado na external_reference.
-// Padrão aceito pelo Mercado Pago: letras, números, - e _ (até 64). Formato: <slug>__<email codificado>.
+// O GET /v1/orders não devolve o e-mail do comprador, então ele vai na external_reference, cifrado
+// (quem vê o painel ou os relatórios do Mercado Pago não lê o e-mail). Formato: <slug>_k<nonce+e-mail cifrados, base64url>.
+// Chave: REF_SEGREDO (opcional) ou, sem ela, derivada do MP_ACCESS_TOKEN. Referências antigas (<slug>__<e-mail>) continuam sendo lidas.
+const chaveRef = () => crypto.createHash('sha256').update('ref:' + (process.env.REF_SEGREDO || token())).digest();
+function fluxo(n, nonce) {
+  const k = chaveRef(); let out = Buffer.alloc(0);
+  for (let i = 0; out.length < n; i++) out = Buffer.concat([out, crypto.createHmac('sha256', k).update(Buffer.concat([nonce, Buffer.from([i])])).digest()]);
+  return out.subarray(0, n);
+}
+function cifra(email) {
+  const nonce = crypto.randomBytes(6), b = Buffer.from(String(email), 'utf8'), f = fluxo(b.length, nonce);
+  return Buffer.concat([nonce, Buffer.from(b.map((c, i) => c ^ f[i]))]).toString('base64url');
+}
+function decifra(s) {
+  try { const raw = Buffer.from(s, 'base64url'); if (raw.length < 7) return ''; const nonce = raw.subarray(0, 6), b = raw.subarray(6), f = fluxo(b.length, nonce);
+    const e = Buffer.from(b.map((c, i) => c ^ f[i])).toString('utf8'); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : ''; } catch { return ''; }
+}
 const ESC = {'_': '_u', '.': '_d', '@': '_a', '+': '_p'};
 function codificaEmail(e) {
   return [...String(e)].map(c => /[A-Za-z0-9-]/.test(c) ? c : ESC[c] || '_x' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
@@ -58,11 +75,14 @@ function decodificaEmail(s) {
   return String(s || '').replace(/_(x[0-9a-f]{2}|[udap])/g, (m, g) => g[0] === 'x' ? String.fromCharCode(parseInt(g.slice(1), 16)) : inv[g]);
 }
 function referencia(slug, email) {
-  const r = `${slug}__${codificaEmail(email)}`;
-  return r.length <= 64 ? r : `${slug}_${uuid().replace(/-/g, '')}`;
+  const r = `${slug}_k${cifra(email)}`;
+  return r.length <= 64 ? r : `${slug}_${uuid().replace(/-/g, '')}`; // e-mail longo demais: a CProject recebe o aviso "Pix gerado" e envia à mão
 }
 function emailDaRef(ref) {
-  const i = String(ref || '').indexOf('__');
-  return i < 0 ? '' : decodificaEmail(ref.slice(i + 2));
+  ref = String(ref || '');
+  const i = ref.indexOf('__');
+  if (i >= 0) return decodificaEmail(ref.slice(i + 2)); // formato antigo
+  const m = ref.match(/^[a-z0-9-]+_k([A-Za-z0-9_-]+)$/);
+  return m ? decifra(m[1]) : '';
 }
-module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, PRODUTOS};
+module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, produto, PRODUTOS};

@@ -1,30 +1,46 @@
 // Checkout Pix: GET ?produto=slug devolve os dados públicos do produto; POST cria a cobrança Pix no Mercado Pago (API de Orders).
 // Variáveis (Vercel > Settings > Environment Variables): MP_ACCESS_TOKEN (obrigatória), LAB_DATA_URL e SOBRA_URL (links de acesso entregues), LICENCA_CHAVE (assina o link do Sobra.).
-const {mp, token, cpfOk, cnpjOk, so, resumo, uuid, referencia, PRODUTOS} = require('./_mp');
+const {mp, token, cpfOk, cnpjOk, so, resumo, uuid, referencia, produto} = require('./_mp');
 const {enviar} = require('./_smtp');
 
 const limpa = (v, max) => String(v ?? '').replace(/[\u0000-\u001F<>]/g, '').trim().slice(0, max);
 const brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+// Campos do catálogo que o navegador pode ver. Campo novo no catálogo fica privado até entrar nesta lista.
+const PUBLICOS = ['titulo', 'descricao', 'valor', 'de', 'imagem', 'voltar', 'itens'];
+
+// Limite de cobranças por IP: 5 a cada 15 minutos por instância do servidor. Barra robôs e cliques repetidos;
+// para um limite global, configure também uma regra de Rate Limiting no Firewall da Vercel para /api/pix.
+const JANELA = 15 * 60000, MAX_POR_IP = 5, tentativas = new Map();
+function excedeu(ip) {
+  const agora = Date.now(), l = (tentativas.get(ip) || []).filter(t => agora - t < JANELA);
+  if (tentativas.size > 5000) tentativas.clear();
+  if (l.length >= MAX_POR_IP) { tentativas.set(ip, l); return true; }
+  l.push(agora); tentativas.set(ip, l); return false;
+}
+// O POST só vale vindo das páginas do próprio site (o navegador sempre manda Origin ou Referer num fetch POST).
+function mesmaOrigem(req) {
+  const host = req.headers.host || '';
+  for (const h of [req.headers.origin, req.headers.referer]) { if (!h) continue; try { return new URL(h).host === host; } catch { return false; } }
+  return false;
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
-    const p = PRODUTOS[String(req.query.produto || '')];
+    const slug = String(req.query.produto || ''), p = produto(slug);
     if (!p) return res.status(404).json({ok: false});
-    const {entregaEnv, entrega, licenca, ...pub} = p;
-    return res.status(200).json({ok: true, produto: {slug: req.query.produto, ...pub}, ativo: !!token()});
+    const pub = Object.fromEntries(PUBLICOS.filter(k => k in p).map(k => [k, p[k]]));
+    return res.status(200).json({ok: true, produto: {slug, ...pub}, ativo: !!token()});
   }
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ok: false}); }
-  const origem = req.headers.origin;
-  try { if (origem && new URL(origem).host !== (req.headers.host || '')) return res.status(403).json({ok: false}); }
-  catch { return res.status(403).json({ok: false}); }
+  if (!mesmaOrigem(req)) return res.status(403).json({ok: false});
 
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
   b = b || {};
   if (b.site) return res.status(400).json({ok: false});
 
-  const slug = limpa(b.produto, 40), prod = PRODUTOS[slug];
+  const slug = limpa(b.produto, 40), prod = produto(slug);
   const pj = b.tipo === 'pj';
   const d = {nome: limpa(b.nome, 120), email: limpa(b.email, 160).toLowerCase(), whatsapp: limpa(b.whatsapp, 20), doc: so(b.doc)};
   const erros = [];
@@ -35,6 +51,10 @@ module.exports = async (req, res) => {
   if (!(pj ? cnpjOk(d.doc) : cpfOk(d.doc))) erros.push('doc');
   if (erros.length) return res.status(422).json({ok: false, erro: 'campos', campos: erros});
   if (!token()) { console.error('pix: MP_ACCESS_TOKEN não configurado'); return res.status(503).json({ok: false, erro: 'config'}); }
+
+  // conta só as cobranças de verdade (erro de digitação no formulário não gasta tentativa)
+  const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || '').split(',')[0].trim();
+  if (excedeu(ip)) { res.setHeader('Retry-After', '900'); return res.status(429).json({ok: false, erro: 'limite'}); }
 
   const [primeiro, ...resto] = d.nome.split(/\s+/);
   const ref = referencia(slug, d.email);

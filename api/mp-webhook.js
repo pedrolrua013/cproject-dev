@@ -1,7 +1,10 @@
 // Notificações do Mercado Pago. Quando um Pix do checkout é aprovado, envia o acesso ao comprador e avisa a CProject.
-// Evento: Order (Mercado Pago). Opcional: MP_WEBHOOK_SECRET (assinatura secreta em Suas integrações > Webhooks) para validar a origem.
+// Evento: Order (Mercado Pago). Recomendado: MP_WEBHOOK_SECRET (assinatura secreta em Suas integrações > Webhooks).
+// Com a assinatura, só vale aviso assinado e recente (10 min). Sem ela, o e-mail ao comprador só sai para pedido criado
+// nas últimas 3 horas (um aviso antigo reenviado por alguém não dispara e-mails de novo).
 const crypto = require('crypto');
-const {mp, token, situacao, idOk, emailDaRef, PRODUTOS} = require('./_mp');
+const {mp, token, situacao, idOk, emailDaRef, produto} = require('./_mp');
+const VALIDADE_AVISO = 10 * 60000, PEDIDO_RECENTE = 3 * 3600000;
 const {enviar} = require('./_smtp');
 const {linkEntrega} = require('./_licenca');
 
@@ -14,6 +17,8 @@ function assinaturaOk(req, dataId) {
   const sig = String(req.headers['x-signature'] || ''), rid = String(req.headers['x-request-id'] || '');
   const partes = Object.fromEntries(sig.split(',').map(p => p.trim().split('=')));
   if (!partes.ts || !partes.v1) return false;
+  const ts = Number(partes.ts), ms = ts < 1e12 ? ts * 1000 : ts; // o Mercado Pago manda em segundos ou milissegundos
+  if (!Number.isFinite(ms) || Math.abs(Date.now() - ms) > VALIDADE_AVISO) return false;
   const manifesto = `id:${String(dataId).toLowerCase()};request-id:${rid};ts:${partes.ts};`;
   const h = crypto.createHmac('sha256', segredo).update(manifesto).digest('hex');
   try { return crypto.timingSafeEqual(Buffer.from(h), Buffer.from(partes.v1)); } catch { return false; }
@@ -35,17 +40,28 @@ module.exports = async (req, res) => {
   try {
     const p = await mp(`/v1/orders/${encodeURIComponent(id)}`); // a fonte da verdade é sempre a API, nunca o corpo da notificação
     const [slug] = String(p.external_reference || '').split('_');
-    const prod = PRODUTOS[slug];
+    const prod = produto(slug);
     if (!prod || situacao(p) !== 'approved') return res.status(200).json({ok: true});
+    const criado = Date.parse(p.created_date || p.date_created || '');
+    if (!process.env.MP_WEBHOOK_SECRET && Number.isFinite(criado) && Date.now() - criado > PEDIDO_RECENTE) {
+      console.warn('mp-webhook: aviso de pedido antigo ignorado (configure MP_WEBHOOK_SECRET)', p.id);
+      return res.status(200).json({ok: true});
+    }
     const email = (p.payer && p.payer.email) || emailDaRef(p.external_reference);
     const nome = [p.payer && p.payer.first_name, p.payer && p.payer.last_name].filter(Boolean).join(' ');
     const link = linkEntrega(slug, prod, p.id) || '';
+    const semLink = !link; // sem chave ou URL configurada: o comprador recebe a confirmação e a CProject envia o link à mão
     const tarefas = [enviar({subject: `Venda aprovada · ${prod.titulo} · ${brl(p.total_amount)} · ${nome || email || p.id}`, replyTo: email, text: [
       'Pix aprovado no checkout:', '', `Produto: ${prod.titulo}`, `Valor: ${brl(p.total_amount)}`, `Nome: ${nome || 've o e-mail "Pix gerado"'}`, `E-mail: ${email || 'não identificado (enviar acesso manualmente)'}`,
       'WhatsApp: veja o e-mail "Pix gerado" desta mesma order', `Order: ${p.id}`, link ? `Acesso enviado: ${link}` : 'ATENÇÃO: link de acesso não configurado (enviar manualmente).',
     ].join('\n')})];
     const ola = nome ? `Olá, ${esc(nome.split(' ')[0])}.` : 'Olá!';
-    if (email) tarefas.push(enviar({to: email, replyTo: process.env.CONTACT_TO || 'contato@cproject.com.br', subject: `Seu acesso ao ${prod.titulo} está liberado`, html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1D131E;line-height:1.55">
+    if (email && semLink) tarefas.push(enviar({to: email, replyTo: process.env.CONTACT_TO || 'contato@cproject.com.br', subject: `Pagamento confirmado · ${prod.titulo}`, html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1D131E;line-height:1.55">
+<h2 style="margin:0 0 12px;color:#3B286F">Pagamento confirmado!</h2>
+<p style="margin:0 0 12px">${ola} Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu link de acesso será enviado por este e-mail em até 1 hora (em horário comercial).</p>
+<p style="margin:0 0 12px;font-size:14px;color:#555">Se precisar antes, responda este e-mail ou chame no WhatsApp +55 (11) 99754-6685 informando o pedido ${esc(p.id)}.</p>
+<p style="margin:16px 0 0">Equipe CProject Lab</p></div>`}));
+    if (email && !semLink) tarefas.push(enviar({to: email, replyTo: process.env.CONTACT_TO || 'contato@cproject.com.br', subject: `Seu acesso ao ${prod.titulo} está liberado`, html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1D131E;line-height:1.55">
 <h2 style="margin:0 0 12px;color:#3B286F">Pagamento confirmado!</h2>
 <p style="margin:0 0 12px">${ola} Obrigado pela compra do <b>${esc(prod.titulo)}</b>. Seu acesso já está liberado: é só clicar no botão abaixo e ${esc(prod.proximoPasso || 'começar a usar')}.</p>
 <p style="margin:20px 0"><a href="${esc(link)}" style="display:inline-block;background:#3B286F;color:#ffffff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(prod.botao || 'Acessar agora')}</a></p>
