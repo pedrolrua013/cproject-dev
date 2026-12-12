@@ -7,7 +7,7 @@
 const {smtpEnviar} = require('./_smtp');
 
 const LIMITES = {interesse: 80, nome: 120, empresa: 120, segmento: 80, whatsapp: 20, email: 160, busca: 2000};
-const limpa = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+const limpa = (v, max) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ok: false}); }

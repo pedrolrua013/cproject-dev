@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '40'
+VERSAO = '41'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -24,7 +24,8 @@ SYM = json.loads((RAIZ / '_tools' / 'simbolos.json').read_text())
 
 
 # Preços dos produtos vendidos no checkout: a fonte única é api/_produtos.js (o mesmo arquivo que cobra no Pix).
-# Nos textos e nas partes, escreva {{preco:slug}} e {{de:slug}} (ex.: {{preco:sobra}} vira 97).
+# Nos textos e nas partes, escreva {{preco:slug}}, {{de:slug}} e {{economia:slug}} (ex.: {{preco:sobra}} vira 97).
+# Se o formato de api/_produtos.js mudar e a leitura falhar, o gerador para com erro (nunca gera página com preço errado).
 def _precos():
     txt = (RAIZ / 'api' / '_produtos.js').read_text(encoding='utf-8')
     out = {}
@@ -43,7 +44,10 @@ def reais(v):
 
 
 def com_precos(t):
-    return re.sub(r'\{\{(preco|de):([a-z0-9-]+)\}\}', lambda m: reais(PRECOS[m.group(2)][0 if m.group(1) == 'preco' else 1]), t)
+    def valor(tipo, slug):
+        v, de = PRECOS[slug]
+        return {'preco': v, 'de': de, 'economia': (de or v) - v}[tipo]
+    return re.sub(r'\{\{(preco|de|economia):([a-z0-9-]+)\}\}', lambda m: reais(valor(m.group(1), m.group(2))), t)
 
 
 def parte(nome):

@@ -3,8 +3,11 @@
 // Com a assinatura, só vale aviso assinado e recente (10 min). Sem ela, o e-mail ao comprador só sai para pedido criado
 // nas últimas 3 horas (um aviso antigo reenviado por alguém não dispara e-mails de novo).
 const crypto = require('crypto');
-const {mp, token, situacao, idOk, emailDaRef, produto} = require('./_mp');
-const VALIDADE_AVISO = 10 * 60000, PEDIDO_RECENTE = 3 * 3600000;
+const {mp, token, situacao, idOk, emailDaRef, produto, texto, slugDaRef} = require('./_mp');
+const VALIDADE_AVISO = 10 * 60000, PEDIDO_RECENTE = 3 * 3600000, JA_ENTREGUE = 30 * 60000;
+// Pedidos já entregues nesta instância do servidor: um aviso repetido (inclusive as novas tentativas do Mercado Pago) não reenvia e-mails.
+// Vale por instância; entre instâncias diferentes ainda pode sair um e-mail repetido.
+const entregues = new Map();
 const {enviar} = require('./_smtp');
 const {linkEntrega} = require('./_licenca');
 
@@ -14,7 +17,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 function assinaturaOk(req, dataId) {
   const segredo = process.env.MP_WEBHOOK_SECRET;
   if (!segredo) return true;
-  const sig = String(req.headers['x-signature'] || ''), rid = String(req.headers['x-request-id'] || '');
+  const sig = texto(req.headers['x-signature']), rid = texto(req.headers['x-request-id']);
   const partes = Object.fromEntries(sig.split(',').map(p => p.trim().split('=')));
   if (!partes.ts || !partes.v1) return false;
   const ts = Number(partes.ts), ms = ts < 1e12 ? ts * 1000 : ts; // o Mercado Pago manda em segundos ou milissegundos
@@ -29,7 +32,7 @@ module.exports = async (req, res) => {
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
   b = b || {};
-  const id = String(req.query['data.id'] || (b.data && b.data.id) || '');
+  const id = texto(req.query['data.id']) || texto(b.data && b.data.id);
   const tipo = b.type || req.query.type;
   if (tipo !== 'order' || !idOk(id)) return res.status(200).json({ok: true});
   // avisa só na notificação de order processada, para não enviar o acesso duas vezes
@@ -39,14 +42,18 @@ module.exports = async (req, res) => {
 
   try {
     const p = await mp(`/v1/orders/${encodeURIComponent(id)}`); // a fonte da verdade é sempre a API, nunca o corpo da notificação
-    const [slug] = String(p.external_reference || '').split('_');
+    const slug = slugDaRef(p.external_reference);
     const prod = produto(slug);
     if (!prod || situacao(p) !== 'approved') return res.status(200).json({ok: true});
     const criado = Date.parse(p.created_date || p.date_created || '');
-    if (!process.env.MP_WEBHOOK_SECRET && Number.isFinite(criado) && Date.now() - criado > PEDIDO_RECENTE) {
-      console.warn('mp-webhook: aviso de pedido antigo ignorado (configure MP_WEBHOOK_SECRET)', p.id);
+    if (!process.env.MP_WEBHOOK_SECRET && !(Number.isFinite(criado) && Date.now() - criado <= PEDIDO_RECENTE)) {
+      console.warn('mp-webhook: aviso sem assinatura de pedido antigo ou sem data ignorado (configure MP_WEBHOOK_SECRET)', p.id);
       return res.status(200).json({ok: true});
     }
+    const agora = Date.now();
+    for (const [k, t] of entregues) if (agora - t > JA_ENTREGUE) entregues.delete(k);
+    if (entregues.has(p.id)) return res.status(200).json({ok: true, repetido: true});
+    entregues.set(p.id, agora);
     const email = (p.payer && p.payer.email) || emailDaRef(p.external_reference);
     const nome = [p.payer && p.payer.first_name, p.payer && p.payer.last_name].filter(Boolean).join(' ');
     const link = linkEntrega(slug, prod, p.id) || '';
@@ -70,9 +77,11 @@ module.exports = async (req, res) => {
 <p style="margin:16px 0 0">Equipe CProject Lab</p></div>`}));
     const r = await Promise.allSettled(tarefas);
     r.forEach((x, i) => { if (x.status === 'rejected') console.error('mp-webhook: e-mail', i ? 'comprador' : 'aviso', 'falhou:', x.reason && x.reason.message); });
+    if (r.some(x => x.status === 'rejected')) entregues.delete(p.id); // deixa a próxima tentativa do Mercado Pago reenviar
     console.log('mp-webhook: aprovado', p.id, 'e-mail comprador:', email ? 'enviado' : 'sem e-mail');
     return res.status(200).json({ok: true});
   } catch (e) {
+    entregues.delete(id);
     console.error('mp-webhook:', e.message);
     return res.status(500).json({ok: false}); // o Mercado Pago tenta de novo
   }

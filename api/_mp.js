@@ -5,6 +5,16 @@ const {linkEntrega} = require('./_licenca');
 
 const API = 'https://api.mercadopago.com';
 // Só aceita produtos do catálogo: "constructor", "__proto__" e afins não existem aqui.
+// Entrada vinda da internet: só texto (ou número) vira texto; objeto, lista ou {toString:null} vira vazio, sem derrubar a função.
+const texto = v => typeof v === 'string' ? v : (typeof v === 'number' && Number.isFinite(v)) ? String(v) : '';
+const slugDaRef = ref => texto(ref).split('_')[0];
+// Pedido vindo das páginas do próprio site (Origin num POST; Referer num GET). Barra outros sites no navegador;
+// um script pode forjar esses cabeçalhos, então isto não é autenticação (o limite por IP e o firewall da Vercel cuidam disso).
+function mesmaOrigem(req) {
+  const host = req.headers.host || '';
+  for (const h of [req.headers.origin, req.headers.referer]) { if (!h) continue; try { return new URL(h).host === host; } catch { return false; } }
+  return false;
+}
 const produto = slug => (typeof slug === 'string' && Object.prototype.hasOwnProperty.call(PRODUTOS, slug)) ? PRODUTOS[slug] : null;
 const token = () => process.env.MP_ACCESS_TOKEN || '';
 
@@ -37,7 +47,7 @@ function situacao(o) {
 
 // Resumo público de uma order: nunca devolve dados do comprador.
 function resumo(o) {
-  const [slug] = String(o.external_reference || '').split('_');
+  const slug = slugDaRef(o.external_reference);
   const prod = produto(slug);
   const status = situacao(o);
   return {
@@ -67,9 +77,6 @@ function decifra(s) {
     const e = Buffer.from(b.map((c, i) => c ^ f[i])).toString('utf8'); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : ''; } catch { return ''; }
 }
 const ESC = {'_': '_u', '.': '_d', '@': '_a', '+': '_p'};
-function codificaEmail(e) {
-  return [...String(e)].map(c => /[A-Za-z0-9-]/.test(c) ? c : ESC[c] || '_x' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
-}
 function decodificaEmail(s) {
   const inv = Object.fromEntries(Object.entries(ESC).map(([k, v]) => [v[1], k]));
   return String(s || '').replace(/_(x[0-9a-f]{2}|[udap])/g, (m, g) => g[0] === 'x' ? String.fromCharCode(parseInt(g.slice(1), 16)) : inv[g]);
@@ -85,4 +92,4 @@ function emailDaRef(ref) {
   const m = ref.match(/^[a-z0-9-]+_k([A-Za-z0-9_-]+)$/);
   return m ? decifra(m[1]) : '';
 }
-module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, produto, PRODUTOS};
+module.exports = {mp, token, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, produto, texto, slugDaRef, mesmaOrigem, PRODUTOS};

@@ -1,33 +1,30 @@
 // Checkout Pix: GET ?produto=slug devolve os dados públicos do produto; POST cria a cobrança Pix no Mercado Pago (API de Orders).
 // Variáveis (Vercel > Settings > Environment Variables): MP_ACCESS_TOKEN (obrigatória), LAB_DATA_URL e SOBRA_URL (links de acesso entregues), LICENCA_CHAVE (assina o link do Sobra.).
-const {mp, token, cpfOk, cnpjOk, so, resumo, uuid, referencia, produto} = require('./_mp');
+const {mp, token, cpfOk, cnpjOk, so, resumo, uuid, referencia, produto, texto, mesmaOrigem} = require('./_mp');
 const {enviar} = require('./_smtp');
 
-const limpa = (v, max) => String(v ?? '').replace(/[\u0000-\u001F<>]/g, '').trim().slice(0, max);
+const limpa = (v, max) => texto(v).replace(/[\u0000-\u001F<>]/g, '').trim().slice(0, max);
 const brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
 // Campos do catálogo que o navegador pode ver. Campo novo no catálogo fica privado até entrar nesta lista.
 const PUBLICOS = ['titulo', 'descricao', 'valor', 'de', 'imagem', 'voltar', 'itens'];
 
 // Limite de cobranças por IP: 5 a cada 15 minutos por instância do servidor. Barra robôs e cliques repetidos;
 // para um limite global, configure também uma regra de Rate Limiting no Firewall da Vercel para /api/pix.
-const JANELA = 15 * 60000, MAX_POR_IP = 5, tentativas = new Map();
+const JANELA = 15 * 60000, MAX_POR_IP = 5, MAX_IPS = 5000, tentativas = new Map();
+// IPv6: uma pessoa costuma ter um bloco /64 inteiro, então o limite vale para o bloco. Sem IP, todos dividem o mesmo balde.
+const chaveIp = ip => !ip ? 'sem-ip' : ip.includes(':') ? ip.split(':').slice(0, 4).join(':') + '::/64' : ip;
 function excedeu(ip) {
-  const agora = Date.now(), l = (tentativas.get(ip) || []).filter(t => agora - t < JANELA);
-  if (tentativas.size > 5000) tentativas.clear();
-  if (l.length >= MAX_POR_IP) { tentativas.set(ip, l); return true; }
-  l.push(agora); tentativas.set(ip, l); return false;
-}
-// O POST só vale vindo das páginas do próprio site (o navegador sempre manda Origin ou Referer num fetch POST).
-function mesmaOrigem(req) {
-  const host = req.headers.host || '';
-  for (const h of [req.headers.origin, req.headers.referer]) { if (!h) continue; try { return new URL(h).host === host; } catch { return false; } }
-  return false;
+  const k = chaveIp(ip), agora = Date.now(), l = (tentativas.get(k) || []).filter(t => agora - t < JANELA);
+  tentativas.delete(k); // reinsere no fim: a tabela fica em ordem do uso mais recente
+  if (tentativas.size >= MAX_IPS) for (const velho of [...tentativas.keys()].slice(0, Math.ceil(MAX_IPS / 10))) tentativas.delete(velho);
+  if (l.length >= MAX_POR_IP) { tentativas.set(k, l); return true; }
+  l.push(agora); tentativas.set(k, l); return false;
 }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
-    const slug = String(req.query.produto || ''), p = produto(slug);
+    const slug = texto(req.query.produto), p = produto(slug);
     if (!p) return res.status(404).json({ok: false});
     const pub = Object.fromEntries(PUBLICOS.filter(k => k in p).map(k => [k, p[k]]));
     return res.status(200).json({ok: true, produto: {slug, ...pub}, ativo: !!token()});
@@ -53,7 +50,7 @@ module.exports = async (req, res) => {
   if (!token()) { console.error('pix: MP_ACCESS_TOKEN não configurado'); return res.status(503).json({ok: false, erro: 'config'}); }
 
   // conta só as cobranças de verdade (erro de digitação no formulário não gasta tentativa)
-  const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || '').split(',')[0].trim();
+  const ip = texto(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress)).split(',')[0].trim();
   if (excedeu(ip)) { res.setHeader('Retry-After', '900'); return res.status(429).json({ok: false, erro: 'limite'}); }
 
   const [primeiro, ...resto] = d.nome.split(/\s+/);

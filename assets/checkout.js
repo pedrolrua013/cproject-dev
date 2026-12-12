@@ -151,14 +151,15 @@
   async function verifica() {
     if (!pedido) return null;
     try {
-      const r = await fetch('/api/pix-status/?id=' + encodeURIComponent(pedido.id), { cache: 'no-store' });
-      if (!r.ok) return null;
-      const j = await r.json();
+      const r = await comTempo('/api/pix-status/?id=' + encodeURIComponent(pedido.id), { cache: 'no-store' }, 15000);
+      if (!r.ok) { falhas++; return null; }
+      const j = await r.json(); falhas = 0;
       if (j.status === 'approved') aprovado(j);
-      else if (['cancelled', 'rejected', 'expired'].includes(j.status)) expira();
+      else if (j.status === 'expired') expira(); // o servidor só devolve approved, pending ou expired (api/_mp.js, situacao)
       return j.status;
-    } catch { return null }
+    } catch { falhas++; return null }
   }
+  let falhas = 0; // consultas seguidas sem resposta: na hora de expirar, avisa quem pode já ter pagado
   function acompanha() {
     clearTimeout(poll);
     let n = 0;
@@ -179,6 +180,7 @@
   function expira() {
     clearTimeout(poll); clearInterval(relogio);
     guarda.set(null); pedido = null;
+    $('#ck-exp-pago').hidden = falhas < 3;
     etapa('exp');
   }
 
