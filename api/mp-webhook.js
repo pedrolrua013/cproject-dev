@@ -8,6 +8,8 @@ const VALIDADE_AVISO = 10 * 60000, PEDIDO_RECENTE = 3 * 3600000, JA_ENTREGUE = 3
 // Pedidos já entregues nesta instância do servidor: um aviso repetido (inclusive as novas tentativas do Mercado Pago) não reenvia e-mails.
 // Vale por instância; entre instâncias diferentes ainda pode sair um e-mail repetido.
 const entregues = new Map();
+// aviso interno já enviado: numa nova tentativa (porque só o e-mail do comprador falhou) não sai de novo
+const avisados = new Map();
 const {enviar} = require('./_smtp');
 
 const brl = v => Number(v).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
@@ -62,7 +64,8 @@ module.exports = async (req, res) => {
     const link = entregaDe(slug, prod, p.id) || '';
     const semLink = !link; // sem chave ou URL configurada: o comprador recebe a confirmação e a CProject envia o link à mão
     const modelo = prod.tipo === 'modelo';
-    const tarefas = [enviar({subject: `Venda aprovada · ${prod.titulo} · ${brl(p.total_amount)} · ${nome || email || p.id}`, replyTo: email, text: [
+    const jaAvisou = avisados.has(p.id);
+    const tarefas = [jaAvisou ? Promise.resolve(true) : enviar({subject: `Venda aprovada · ${prod.titulo} · ${brl(p.total_amount)} · ${nome || email || p.id}`, replyTo: email, text: [
       'Pix aprovado no checkout:', '', `Produto: ${prod.titulo}`, `Valor: ${brl(p.total_amount)}`, `Nome: ${nome || 've o e-mail "Pix gerado"'}`, `E-mail: ${email || 'não identificado (enviar acesso manualmente)'}`,
       'WhatsApp: veja o e-mail "Pix gerado" desta mesma order', `Order: ${p.id}`, link ? `Acesso enviado: ${link}` : 'ATENÇÃO: link de acesso não configurado (enviar manualmente).',
     ].join('\n')})];
@@ -87,6 +90,8 @@ ${extra}<p style="margin:0 0 12px;font-size:14px;color:#555">Ficou com alguma d�
     // enviar() devolve false quando o SMTP não está configurado: conta como falha, para não registrar "enviado" sem ter enviado
     const falhou = r.map(x => x.status === 'rejected' || x.value === false);
     r.forEach((x, i) => { if (falhou[i]) console.error('mp-webhook: e-mail', i ? 'comprador' : 'aviso', 'não saiu:', x.status === 'rejected' ? x.reason && x.reason.message : 'SMTP não configurado'); });
+    if (!falhou[0]) avisados.set(p.id, agora);
+    for (const [k, t] of avisados) if (agora - t > JA_ENTREGUE) avisados.delete(k);
     if (falhou.some(Boolean)) {
       entregues.delete(p.id); // a próxima tentativa do Mercado Pago reenvia
       return res.status(500).json({ok: false});

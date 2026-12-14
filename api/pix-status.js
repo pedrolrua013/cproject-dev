@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
   try {
     const o = await mp(`/v1/orders/${encodeURIComponent(id)}`);
     if (!produto(slugDaRef(o.external_reference))) return res.status(404).json({ok: false});
-    const r = resumo(o), criado = Date.parse(o.created_date || '');
+    const r = resumo(o), criado = Date.parse(o.created_date || o.date_created || '');
     if (r.entrega && !(Date.now() - criado < LINK_NA_TELA)) r.entrega = null;
     return res.status(200).json({ok: true, ...r});
   } catch (e) {

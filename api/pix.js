@@ -45,10 +45,12 @@ module.exports = async (req, res) => {
 
   const [primeiro, ...resto] = d.nome.split(/\s+/);
   const ref = referencia(slug, d.email);
+  // chave do navegador (repetida numa nova tentativa com os mesmos dados) + produto: evita cobrança em dobro
+  const chave = /^[0-9a-z-]{16,64}$/i.test(String(b.chave || '')) ? slug + ':' + b.chave : uuid();
   const valor = prod.valor.toFixed(2);
   try {
     const p = await mp('/v1/orders', {
-      method: 'POST', headers: {'X-Idempotency-Key': uuid()},
+      method: 'POST', headers: {'X-Idempotency-Key': chave},
       body: JSON.stringify({
         type: 'online', processing_mode: 'automatic', total_amount: valor, external_reference: ref,
         transactions: {payments: [{amount: valor, payment_method: {id: 'pix', type: 'bank_transfer'}, expiration_time: 'PT30M'}]},

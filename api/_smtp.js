@@ -37,7 +37,7 @@ function smtpEnviar({host, port, secure, user, pass, from, to, subject, text, ht
       await cmd('DATA', ['354']);
       const corpo = b64(html || text).replace(/.{1,76}/g, '$&\r\n');
       const msg = [
-        `From: ${from}`, `To: <${to}>`, ...(replyTo ? [`Reply-To: <${replyTo}>`] : []), `Subject: =?UTF-8?B?${b64(subject)}?=`,
+        `From: ${from}`, `To: <${String(to).replace(/[\r\n<>]/g, '')}>`, ...(replyTo ? [`Reply-To: <${String(replyTo).replace(/[\r\n<>]/g, '')}>`] : []), `Subject: =?UTF-8?B?${b64(subject)}?=`,
         `Date: ${new Date().toUTCString()}`, `Message-ID: <${Date.now()}.${Math.random().toString(36).slice(2)}@cproject.com.br>`,
         'MIME-Version: 1.0', `Content-Type: ${html ? 'text/html' : 'text/plain'}; charset=UTF-8`, 'Content-Transfer-Encoding: base64', '', corpo,
       ].join('\r\n');

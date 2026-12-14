@@ -1,4 +1,7 @@
 /* CProject Lab · checkout Pix (Mercado Pago). O valor vem sempre do servidor (/api/pix). */
+/* mesma chave para os mesmos dados: se o navegador desistir de esperar e a pessoa tentar de novo, o Mercado Pago não cria uma segunda cobrança */
+let CHAVE_PIX = null, DADOS_PIX = '';
+function chavePix(d) { const k = JSON.stringify(d); if (!CHAVE_PIX || k !== DADOS_PIX) { CHAVE_PIX = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(16) + Math.random().toString(16).slice(2)); DADOS_PIX = k } return CHAVE_PIX }
 (() => {
   if (!document.getElementById('ck-f')) return; // o script também é carregado nas páginas de venda: só roda no checkout
   const $ = (s, el = document) => el.querySelector(s);
@@ -108,7 +111,7 @@
     const bt = $('.ck-go', f); bt.disabled = true; msg.className = 'fmsg'; msg.textContent = 'Gerando seu código Pix...';
     try {
       let r;
-      try { r = await comTempo('/api/pix/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...dados, produto: slug }) }) }
+      try { r = await comTempo('/api/pix/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...dados, produto: slug, chave: chavePix(dados) }) }) }
       catch { throw new Error('O Pix demorou para ser gerado. Verifique sua internet e tente de novo; se repetir, compre pelo WhatsApp.') }
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok && !j.qr) throw new Error('Não conseguimos gerar o Pix agora. Tente de novo em instantes ou compre pelo WhatsApp.');
