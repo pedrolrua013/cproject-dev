@@ -121,6 +121,7 @@ function chavePix(d) { const k = JSON.stringify(d); if (!CHAVE_PIX || k !== DADO
         if (j.erro === 'limite') throw new Error('Muitas tentativas seguidas. Espere alguns minutos ou compre pelo WhatsApp.');
         throw new Error('Não conseguimos gerar o Pix agora. Tente de novo em instantes ou compre pelo WhatsApp.');
       }
+      CHAVE_PIX = null; // Pix criado: um novo pedido depois (expirado ou "gerar novo") recebe chave nova
       pedido = { id: j.id, qr: j.qr, qr64: j.qr64, expira: j.expira, valor: j.valor, email: dados.email.trim() };
       guarda.set(pedido);
       dataLayer.push({ event: 'add_payment_info', payment_type: 'pix', currency: 'BRL', value: j.valor });

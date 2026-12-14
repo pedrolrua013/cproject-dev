@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
   const [primeiro, ...resto] = d.nome.split(/\s+/);
   const ref = referencia(slug, d.email);
   // chave do navegador (repetida numa nova tentativa com os mesmos dados) + produto: evita cobrança em dobro
-  const chave = /^[0-9a-z-]{16,64}$/i.test(String(b.chave || '')) ? slug + ':' + b.chave : uuid();
+  const chave = /^[0-9a-z-]{16,64}$/i.test(String(b.chave || '')) ? require('crypto').createHash('sha256').update([slug, b.chave, d.email, d.doc].join('|')).digest('hex') : uuid(); // dados diferentes = outra cobrança
   const valor = prod.valor.toFixed(2);
   try {
     const p = await mp('/v1/orders', {
