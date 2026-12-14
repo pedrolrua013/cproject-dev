@@ -16,6 +16,8 @@ module.exports = {
     voltar: '/lab-data/',
     entrega: 'https://cproject.com.br/dashboard/',
     entregaEnv: 'LAB_DATA_URL',
+    proximoPasso: 'carregar a sua planilha',
+    botao: 'Acessar o dashboard',
     itens: ['Leitura de .xlsx, .xls, .csv e .ods', 'KPIs, tendência, rankings e insights escritos', 'Modo apresentação em tela cheia'],
   },
   'modelo-vendas-metas': modelo('Modelo · Controle de vendas e metas',
@@ -33,4 +35,18 @@ module.exports = {
   'modelo-pacote': modelo('Pacote · 4 modelos pagos',
     'Vendas e metas, tráfego pago, DRE gerencial e rentabilidade de marketplace num arquivo .zip.', 147.00, 'pacote-modelos-cproject.zip',
     ['Os 4 modelos pagos da CProject Lab'], 228.00),
+  'sobra': {
+    titulo: 'Sobra.',
+    descricao: 'Orçamento doméstico que mostra quanto você pode gastar por dia, com cartões, contas fixas, metas e alertas.',
+    valor: 97.00,
+    de: 297.00,
+    imagem: '/assets/sobra/d-inicio.webp',
+    voltar: '/sobra/',
+    entrega: 'https://sobra-ten-mu.vercel.app/',
+    entregaEnv: 'SOBRA_URL',
+    licenca: true, // o link sai assinado (LICENCA_CHAVE) e o app só abre com ele
+    proximoPasso: 'cadastrar a sua renda para ver quanto pode gastar por dia',
+    botao: 'Abrir o Sobra.',
+    itens: ['Quanto pode gastar por dia, atualizado sozinho', 'Cartões, contas fixas, metas e relatórios', 'Assistente e 8 agentes de alerta', 'Pagamento único, sem mensalidade'],
+  },
 };

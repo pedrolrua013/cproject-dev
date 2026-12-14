@@ -15,7 +15,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '43'
+VERSAO = '44'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -23,8 +23,35 @@ WHATS = '5511997546685'
 SYM = json.loads((RAIZ / '_tools' / 'simbolos.json').read_text())
 
 
+# Preços dos produtos vendidos no checkout: a fonte única é api/_produtos.js (o mesmo arquivo que cobra no Pix).
+# Nos textos e nas partes, escreva {{preco:slug}}, {{de:slug}} e {{economia:slug}} (ex.: {{preco:sobra}} vira 97).
+# Se o formato de api/_produtos.js mudar e a leitura falhar, o gerador para com erro (nunca gera página com preço errado).
+def _precos():
+    txt = (RAIZ / 'api' / '_produtos.js').read_text(encoding='utf-8')
+    out = {}
+    for m in re.finditer(r"'([a-z0-9-]+)':\s*\{(.*?)\n  \}", txt, re.S):
+        v = re.search(r'\bvalor:\s*([\d.]+)', m.group(2)); d = re.search(r'\bde:\s*([\d.]+)', m.group(2))
+        out[m.group(1)] = (float(v.group(1)), float(d.group(1)) if d else None)
+    return out
+
+
+PRECOS = _precos()
+
+
+def reais(v):
+    t = f'{v:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
+    return t[:-3] if t.endswith(',00') else t
+
+
+def com_precos(t):
+    def valor(tipo, slug):
+        v, de = PRECOS[slug]
+        return {'preco': v, 'de': de, 'economia': (de or v) - v}[tipo]
+    return re.sub(r'\{\{(preco|de|economia):([a-z0-9-]+)\}\}', lambda m: reais(valor(m.group(1), m.group(2))), t)
+
+
 def parte(nome):
-    return (PARTES / nome).read_text(encoding='utf-8').strip()
+    return com_precos((PARTES / nome).read_text(encoding='utf-8').strip())
 
 
 def wa(txt):
@@ -52,7 +79,7 @@ LINHAS = [
     ('/data/', 'Dashboards e BI', 'igual', 'Decidir com base em números',
      'Painéis sob medida com os seus dados, para acompanhar vendas, custos e metas.', 'Sob orçamento', 'CProject Data'),
     ('/lab-data/', 'Lab Data', 'barra', 'Transformar planilha em painel',
-     'Carregue o Excel e receba indicadores, gráficos e insights escritos, prontos para a reunião.', 'R$ 97 · compra na hora', 'Produto digital'),
+     'Carregue o Excel e receba indicadores, gráficos e insights escritos, prontos para a reunião.', 'R$ {{preco:lab-data}} · compra na hora', 'Produto digital'),
 ]
 
 # menu do topo: rótulo, página, símbolo, título do painel, descrição, itens (nome, descrição, selo, link)
@@ -72,7 +99,8 @@ MENU = [
         ('Conteúdo', '12 posts por mês com templates da sua marca', 'R$ 500/mês', '/growth/#growth'),
         ('Tráfego + conteúdo', 'Os dois juntos', 'R$ 750/mês', '/growth/#growth')]),
     ('Dashboards', '/data/', 'igual', 'Dashboards e BI · CProject Data', 'Os números da empresa num painel só, sem relatório feito à mão.', [
-        ('Lab Data', 'Sua planilha vira dashboard. Compra na hora', 'R$ 97', '/lab-data/'),
+        ('Lab Data', 'Sua planilha vira dashboard. Compra na hora', 'R$ {{preco:lab-data}}', '/lab-data/'),
+        ('Sobra.', 'Orçamento doméstico: quanto dá para gastar por dia', 'R$ {{preco:sobra}}', '/sobra/'),
         ('Modelos de planilha', 'Planilhas com painel pronto, grátis e completas', 'A partir de grátis', '/lab-data/#modelos'),
         ('Painel sob medida', 'Ligado ao seu sistema ou à sua planilha', 'Sob orçamento', '/data/')]),
 ]
@@ -84,7 +112,7 @@ def cabecalho(atual):
         return ' aria-current="page"' if p == atual else ''
     itens = []
     for rot, pag, sym, tit, desc, subs in MENU:
-        ativo = ' aria-current="true"' if atual == pag or (pag == '/data/' and atual == '/lab-data/') else ''
+        ativo = ' aria-current="true"' if atual == pag or (pag == '/data/' and atual in ('/lab-data/', '/sobra/')) else ''
         lis = ''.join(f'<li><a href="{h}"><span class="mm-n">{n}</span><span class="mm-x">{x}</span><em>{t}</em></a></li>' for n, x, t, h in subs)
         itens.append(f'''<li class="mm"><a class="mm-a" href="{pag}"{ativo}><span class="mm-r">{icone(sym, "ic-s")}{rot}</span><span class="mm-d">{desc}</span></a>
 <div class="mm-p"><a class="mm-h" href="{pag}">{icone(sym, "ic-s")}<span><b>{tit}</b><span>{desc}</span></span><span class="mm-ver">Ver página {SETA}</span></a><ul>{lis}</ul></div></li>''')
@@ -102,7 +130,7 @@ def cabecalho(atual):
 
 
 def rodape():
-    sol = ''.join(f'<li><a href="{p}">{n}</a></li>' for p, n, *_ in LINHAS)
+    sol = ''.join(f'<li><a href="{p}">{n}</a></li>' for p, n, *_ in LINHAS) + '<li><a href="/sobra/">Sobra.</a></li>'
     cnpj = f'<span>CNPJ {CNPJ}</span>' if CNPJ else ''
     return f'''<footer>
   <div class="in">
@@ -221,7 +249,7 @@ PREVIAS = {
 
 def hero_home():
     curto = {'/sites-e-landing-pages/': 'A partir de 2x de R$ 500', '/sistemas-lab/': 'Para clínicas e barbearias', '/intelligence/': 'Sob medida para a sua rotina',
-             '/growth/': 'A partir de R$ 500/mês', '/data/': 'Lab Data por R$ 97'}
+             '/growth/': 'A partir de R$ 500/mês', '/data/': 'Lab Data por R$ {{preco:lab-data}}'}
     tiles = ''.join(f'<li><a href="{p}"><span class="hx-i">{icone(sym)}</span><span><b>{n}</b><small>{curto[p]}</small></span></a></li>'
                     for p, n, sym, *_ in LINHAS[:5])
     return f'''<section class="hero hx" aria-labelledby="h1">
@@ -251,8 +279,8 @@ def home():
   <div class="in ldh-g">
     <div class="rv"><span class="eb">Compre agora · Lab Data</span><h2 id="t-ldh">Sua planilha vira <em class="g">dashboard</em> em segundos</h2>
       <p>Carregue o Excel e o Lab Data monta os indicadores, os gráficos, os insights escritos e uma apresentação pronta para a reunião. Tudo no navegador, sem instalar nada.</p>
-      <div class="ldh-pr"><span>de <s>R$ 497</s> por</span><b><small>R$</small>97</b><em>preço de lançamento</em></div>
-      <div class="ctas"><a class="btn" href="/checkout/?p=lab-data" data-origem="home-labdata" data-plano="Lab Data">Quero o Lab Data por R$ 97</a><a class="btn o" href="/lab-data/">Ver como funciona</a></div></div>
+      <div class="ldh-pr"><span>de <s>R$ {{{{de:lab-data}}}}</s> por</span><b><small>R$</small>{{{{preco:lab-data}}}}</b><em>preço de lançamento</em></div>
+      <div class="ctas"><a class="btn" href="/checkout/?p=lab-data" data-origem="home-labdata" data-plano="Lab Data">Quero o Lab Data por R$ {{{{preco:lab-data}}}}</a><a class="btn o" href="/lab-data/">Ver como funciona</a></div></div>
     <a class="ldh-v rv" href="/lab-data/" aria-label="Ver o Lab Data"><span class="pv-win">{_nav('lab-data · vendas-exemplo.xlsx')}<img src="/assets/labdata/poster-720.webp" alt="" width="720" height="450" loading="lazy"></span></a>
   </div>
 </section>'''
@@ -374,8 +402,8 @@ PRODUTOS = {
     '/data/': dict(
         eb='Dashboards e BI · CProject Data', sym='igual', parte='linha-data.html',
         h1='Decisões com base em <em class="g">dados</em>',
-        lead='Dashboards e BI que reúnem os números da empresa em um só lugar, sem montar relatório na mão toda semana. Com planilha? O Lab Data transforma o seu Excel em painel por R$ 97.',
-        ctas=[('Quero um painel sob medida', '#formulario'), ('Conhecer o Lab Data · R$ 97', '/lab-data/')],
+        lead='Dashboards e BI que reúnem os números da empresa em um só lugar, sem montar relatório na mão toda semana. Com planilha? O Lab Data transforma o seu Excel em painel por R$ {{preco:lab-data}}.',
+        ctas=[('Quero um painel sob medida', '#formulario'), ('Conhecer o Lab Data · R$ {{preco:lab-data}}', '/lab-data/')],
         passos=[('Briefing e proposta', 'Você conta quais números precisa acompanhar; enviamos a proposta e, com a aprovação, 50% de entrada.'),
                 ('Conexão dos dados', 'Ligamos o painel à sua planilha, sistema ou banco de dados.'),
                 ('Configuração', 'Ajustamos indicadores, gráficos e filtros ao seu jeito de decidir.'),
@@ -494,7 +522,9 @@ SERVICOS = {
     '/growth/': ('Gestão de tráfego pago e marketing de conteúdo', 'Campanhas no Google e nas redes sociais e 12 posts personalizados por mês com templates da marca.',
                  [('Growth Tráfego', 500, True), ('Growth Conteúdo', 500, True), ('Growth Tráfego + Conteúdo', 750, True)]),
     '/lab-data/': ('Dashboard automático para planilhas', 'Dashboard que lê planilhas Excel ou CSV e gera KPIs, gráficos, achados escritos e modo apresentação.',
-                   [('CProject Lab Data · preço de lançamento', 97, False)]),
+                   [('CProject Lab Data · preço de lançamento', PRECOS['lab-data'][0], False)]),
+    '/sobra/': ('Aplicativo de orçamento doméstico', 'Aplicativo de finanças pessoais que mostra quanto a pessoa pode gastar por dia, com cartões, contas fixas, metas, relatórios e agentes de alerta.',
+                [('Sobra. · preço de lançamento', PRECOS['sobra'][0], False)]),
     '/data/': ('Business intelligence e dashboards', 'Dashboards e BI sob medida, templates por segmento e integração de dados.', None),
 }
 
@@ -507,9 +537,12 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
     ld = json.dumps(jl, ensure_ascii=False, separators=(',', ':'))
     head = re.sub(r'\?v=\d+', '?v=' + VERSAO, parte('head-comum.html'))
     sx = path == '/sites-e-landing-pages/'
-    lab = path == '/lab-data/'
-    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">' if lab else ''
-    xp_body = ' class="pg-sites"' if sx else ' class="pg-lab"' if lab else ''
+    sb = path == '/sobra/'
+    lab = path == '/lab-data/' or sb
+    xp_lab = (f'\n<link rel="stylesheet" href="/assets/sobra.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/sobra/d-inicio.webp">' if sb
+              else '\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">')
+    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">' + xp_lab if lab else ''
+    xp_body = ' class="pg-sites"' if sx else ' class="pg-lab pg-sobra"' if sb else ' class="pg-lab"' if lab else ''
     xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else f'\n<script src="/assets/labdata.js?v={VERSAO}" defer></script>' if lab else ''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
@@ -649,8 +682,25 @@ def modelos():
 
 
 def labdata():
-    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Sua próxima reunião começa <em class="g">com o painel pronto</em></h2><p>De R$ 497 por R$ 97 no lançamento.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=lab-data" data-origem="fim" data-plano="Lab Data">Quero o Lab Data por R$ 97</a></div></div></section>'
+    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Sua próxima reunião começa <em class="g">com o painel pronto</em></h2><p>De R$ {{de:lab-data}} por R$ {{preco:lab-data}} no lançamento.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=lab-data" data-origem="fim" data-plano="Lab Data">Quero o Lab Data por R$ {{preco:lab-data}}</a></div></div></section>'
     return parte('lab-data.html') + modelos() + faq(FAQ_LABDATA) + fim
+
+
+FAQ_SOBRA = [
+    ('Preciso conectar minha conta do banco?', 'Não. O Sobra. não pede senha nem acesso ao seu banco. Você lança os gastos em segundos ou importa o extrato que o próprio banco gera, em OFX ou CSV.'),
+    ('Funciona no celular?', 'Sim. O Sobra. abre no navegador do celular e do computador, e você pode adicioná-lo à tela inicial para usar como um aplicativo. Abra o seu link de acesso em cada aparelho que for usar.'),
+    ('Como o Sobra. calcula quanto posso gastar por dia?', 'Ele soma o que você recebe no mês, desconta contas fixas, faturas, o que vai para as metas e o que já foi gasto no dia a dia, e divide o resto pelos dias que faltam até o fim do mês.'),
+    ('Recebo em mais de uma data. Funciona para mim?', 'Funciona. Você cadastra cada recebimento com o seu dia, por exemplo salário no dia 30 e adiantamento no dia 15, e o Sobra. considera os dois.'),
+    ('Onde ficam os meus dados?', 'Os lançamentos ficam salvos no próprio aparelho, no navegador que você usa. Você pode fazer backup em arquivo a qualquer momento e restaurar em outro aparelho.'),
+    ('Tem mensalidade?', 'Não. O pagamento é único: você paga R$ {{preco:sobra}} uma vez e usa sem mensalidade.'),
+    ('E se eu não gostar?', 'Você tem 7 dias de garantia. Peça o reembolso pelo WhatsApp ou pelo e-mail contato@cproject.com.br e devolvemos o valor integral.'),
+    ('Como faço a compra?', 'Clique em comprar, preencha seus dados no checkout seguro e pague com Pix pelo Mercado Pago. Assim que o pagamento é aprovado, o seu link de acesso pessoal aparece na tela e chega no seu e-mail.'),
+]
+
+
+def sobra():
+    fim = '<section class="sec ld-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">Comece o próximo mês <em class="g">sabendo quanto vai sobrar</em></h2><p>De R$ {{de:sobra}} por R$ {{preco:sobra}}, pagamento único. Garantia de 7 dias.</p></div><div class="ctas rv" style="justify-content:center"><a class="btn ld-buy" href="/checkout/?p=sobra" data-origem="fim" data-plano="Sobra">Quero o Sobra. por R$ {{preco:sobra}}</a></div></div></section>'
+    return parte('sobra.html') + faq(FAQ_SOBRA) + fim
 
 
 PAGINAS = [
@@ -675,9 +725,12 @@ PAGINAS = [
     ('/data/', 'Dashboards e BI para empresas · CProject Data',
      'Dashboards e BI sob medida, templates por segmento e integração dos seus dados para acompanhar vendas, custos e metas e decidir com base em números.',
      'CProject Data', lambda: produto('/data/'), 'data', PRODUTOS['/data/']['faq']),
-    ('/lab-data/', 'Lab Data: planilha vira dashboard · R$ 97 · CProject',
-     'Envie sua planilha de Excel e receba um dashboard com KPIs, gráficos, achados escritos e modo apresentação. De R$ 497 por R$ 97 no lançamento.',
+    ('/lab-data/', 'Lab Data: planilha vira dashboard · R$ {{preco:lab-data}} · CProject',
+     'Envie sua planilha de Excel e receba um dashboard com KPIs, gráficos, achados escritos e modo apresentação. De R$ {{de:lab-data}} por R$ {{preco:lab-data}} no lançamento.',
      'CProject Lab Data', labdata, 'lab-data', FAQ_LABDATA),
+    ('/sobra/', 'Sobra.: saiba quanto pode gastar hoje · R$ {{preco:sobra}} · CProject',
+     'Aplicativo de orçamento doméstico que mostra quanto você pode gastar por dia, com cartões, contas fixas, metas e alertas. Sem mensalidade: de R$ {{de:sobra}} por R$ {{preco:sobra}}.',
+     'Sobra.', sobra, 'sobra', FAQ_SOBRA),
 ]
 
 
@@ -685,7 +738,7 @@ def main():
     for path, titulo, desc, nome, fn, og, faqs in PAGINAS:
         destino = RAIZ / (path.strip('/') or '.') / 'index.html'
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(pagina(path, titulo, desc, nome, fn(), og, faqs), encoding='utf-8')
+        destino.write_text(com_precos(pagina(path, titulo, desc, nome, fn(), og, faqs)), encoding='utf-8')
         print('ok', path)
     for arq, path in [('404.html', '/404'), ('politica-de-privacidade/index.html', '/politica-de-privacidade/')]:
         p = RAIZ / arq
@@ -693,7 +746,7 @@ def main():
         t = re.sub(r'<a class="skip".*?</header>', lambda m: cabecalho(path), t, count=1, flags=re.S)
         t = re.sub(r'<footer>.*?</footer>', lambda m: rodape(), t, count=1, flags=re.S)
         t = re.sub(r'\?v=\d+', '?v=' + VERSAO, t)
-        p.write_text(t, encoding='utf-8')
+        p.write_text(com_precos(t), encoding='utf-8')
     # sitemap: lastmod só muda quando o conteúdo da página muda (ignora a versão dos arquivos)
     import hashlib, json as _j
     reg_p = RAIZ / '_tools' / 'lastmod.json'

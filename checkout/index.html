@@ -14,7 +14,7 @@
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=23">
 <link rel="stylesheet" href="/assets/checkout.css?v=1">
-<script src="/assets/checkout.js?v=4" defer></script>
+<script src="/assets/checkout.js?v=5" defer></script>
 </head>
 <body class="ck">
 <header class="ck-top"><div class="in">
@@ -111,6 +111,7 @@
     <div class="ck-card ck-step ck-done" data-etapa="exp" hidden>
       <h2 class="ck-h">O código Pix expirou</h2>
       <p>Por segurança, cada código vale por 30 minutos. Gere um novo para concluir a compra.</p>
+      <p id="ck-exp-pago" hidden>Não conseguimos confirmar o pagamento por aqui. <b>Se você já pagou, não pague de novo:</b> o acesso chega no seu e-mail (confira também o spam) ou fale com a gente no WhatsApp.</p>
       <button class="btn" type="button" id="ck-regera">Gerar novo código</button>
     </div>
   </section>
