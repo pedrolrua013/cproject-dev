@@ -97,7 +97,7 @@ body.ck{min-height:100vh;display:flex;flex-direction:column;background:radial-gr
 @media (max-width:560px){
   #ck-f{grid-template-columns:minmax(0,1fr)}
   .ck-qr-w{grid-template-columns:minmax(0,1fr);justify-items:center}
-  .ck-prod img{width:84px}.ck-itens{display:none}
+  .ck-prod img{width:84px}.ck-itens{margin-top:12px;gap:4px}.ck-itens li{font-size:.85rem}
   .ck-tm{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){.ck-dot,.ck-spin,.ck-check *{animation:none!important;stroke-dashoffset:0!important}}

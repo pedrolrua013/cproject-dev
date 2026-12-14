@@ -57,6 +57,8 @@
 /* comparação */
 .sb-cmp{overflow-x:auto;border-radius:24px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
 .sb-cmp table{width:100%;min-width:640px;border-collapse:collapse}
+.sb-cmp-dica{display:none;margin:0 0 10px;font:500 .75rem/1.3 var(--m);letter-spacing:.06em;color:var(--tx-3)}
+@media(max-width:700px){.sb-cmp-dica{display:block}.sb-cmp{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
 .sb-cmp th,.sb-cmp td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
 .sb-cmp tr:last-child th,.sb-cmp tr:last-child td{border-bottom:0}
 .sb-cmp thead th{font:500 .7rem/1 var(--m);letter-spacing:.16em;text-transform:uppercase;color:var(--tx-3);padding-top:20px}
@@ -78,7 +80,7 @@
 .sb-gar-c p{color:var(--tx-2);max-width:60ch}
 .sb-selo{position:relative;width:clamp(130px,16vw,170px);aspect-ratio:1;display:grid;place-items:center;align-content:center;border-radius:50%;
   background:radial-gradient(circle,rgba(124,240,176,.16),rgba(124,240,176,.02) 70%);box-shadow:inset 0 0 0 1px rgba(124,240,176,.35)}
-.sb-selo svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 28s linear infinite;fill:#7CF0B0;font:500 8.6px var(--m);letter-spacing:.24em}
+.sb-selo svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 28s linear infinite;fill:#7CF0B0;font:500 8px var(--m);letter-spacing:.16em}
 .sb-selo b{font:800 3.6rem/1 var(--d);color:#fff}
 .sb-selo small{font:500 .7rem/1 var(--m);letter-spacing:.2em;text-transform:uppercase;color:var(--sb);margin-top:2px}
 @keyframes spin{to{transform:rotate(360deg)}}

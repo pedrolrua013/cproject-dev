@@ -1,7 +1,7 @@
 // Notificações do Mercado Pago. Quando um Pix do checkout é aprovado, envia o acesso ao comprador e avisa a CProject.
-// Evento: Order (Mercado Pago). Recomendado: MP_WEBHOOK_SECRET (assinatura secreta em Suas integrações > Webhooks).
-// Com a assinatura, só vale aviso assinado e recente (10 min). Sem ela, o e-mail ao comprador só sai para pedido criado
-// nas últimas 3 horas (um aviso antigo reenviado por alguém não dispara e-mails de novo).
+// Evento: Order (Mercado Pago). Em produção é obrigatório MP_WEBHOOK_SECRET (assinatura secreta em Suas integrações > Webhooks):
+// sem ela o aviso é recusado. Com a assinatura, só vale aviso assinado e recente (10 min). Fora de produção, sem a assinatura,
+// o e-mail ao comprador só sai para pedido criado nas últimas 3 horas.
 const crypto = require('crypto');
 const {mp, token, situacao, idOk, emailDaRef, entregaDe, produto, texto, slugDaRef} = require('./_mp');
 const VALIDADE_AVISO = 10 * 60000, PEDIDO_RECENTE = 3 * 3600000, JA_ENTREGUE = 30 * 60000;
@@ -15,7 +15,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 
 function assinaturaOk(req, dataId) {
   const segredo = process.env.MP_WEBHOOK_SECRET;
-  if (!segredo) return true;
+  if (!segredo) {
+    if (process.env.VERCEL_ENV !== 'production') return true;
+    console.error('mp-webhook: MP_WEBHOOK_SECRET não configurado; aviso recusado (configure a assinatura secreta do webhook)');
+    return false;
+  }
   const sig = texto(req.headers['x-signature']), rid = texto(req.headers['x-request-id']);
   const partes = Object.fromEntries(sig.split(',').map(p => p.trim().split('=')));
   if (!partes.ts || !partes.v1) return false;
@@ -80,8 +84,13 @@ module.exports = async (req, res) => {
 ${extra}<p style="margin:0 0 12px;font-size:14px;color:#555">Ficou com alguma dúvida? Responda este e-mail ou chame no WhatsApp +55 (11) 99754-6685.</p>
 <p style="margin:16px 0 0">Equipe CProject Lab</p></div>`}));
     const r = await Promise.allSettled(tarefas);
-    r.forEach((x, i) => { if (x.status === 'rejected') console.error('mp-webhook: e-mail', i ? 'comprador' : 'aviso', 'falhou:', x.reason && x.reason.message); });
-    if (r.some(x => x.status === 'rejected')) entregues.delete(p.id); // deixa a próxima tentativa do Mercado Pago reenviar
+    // enviar() devolve false quando o SMTP não está configurado: conta como falha, para não registrar "enviado" sem ter enviado
+    const falhou = r.map(x => x.status === 'rejected' || x.value === false);
+    r.forEach((x, i) => { if (falhou[i]) console.error('mp-webhook: e-mail', i ? 'comprador' : 'aviso', 'não saiu:', x.status === 'rejected' ? x.reason && x.reason.message : 'SMTP não configurado'); });
+    if (falhou.some(Boolean)) {
+      entregues.delete(p.id); // a próxima tentativa do Mercado Pago reenvia
+      return res.status(500).json({ok: false});
+    }
     console.log('mp-webhook: aprovado', p.id, 'e-mail comprador:', email ? 'enviado' : 'sem e-mail');
     return res.status(200).json({ok: true});
   } catch (e) {

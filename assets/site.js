@@ -260,8 +260,10 @@
     bt.disabled = true; msg.textContent = 'Enviando...';
     try {
       let r = await fetch('/api/diagnostico', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d)}).catch(() => null);
-      if (!r || !r.ok) {
-        // sem SMTP no servidor: envia pelo FormSubmit direto para contato@cproject.com.br
+      if (r && r.status === 429) throw new Error('limite');
+      if (r && !r.ok && r.status !== 503) throw new Error(r.status);
+      if (!r || r.status === 503) {
+        // sem SMTP no servidor (503) ou sem resposta: envia pelo FormSubmit direto para contato@cproject.com.br
         const f = await fetch('https://formsubmit.co/ajax/contato@cproject.com.br', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
           body: JSON.stringify({_subject: `Site · ${d.interesse || 'Consultoria gratuita'} · ${d.empresa}`, _template: 'table', _captcha: 'false', _honey: d.site || '',
             Interesse: d.interesse || 'Consultoria gratuita', Nome: d.nome, Empresa: d.empresa, Segmento: d.segmento, WhatsApp: d.whatsapp, 'O que busca': d.busca})});
@@ -273,6 +275,7 @@
       msg.textContent = 'Recebemos sua mensagem! Em breve entramos em contato pelo WhatsApp.';
     } catch (err) {
       msg.className = 'fmsg err';
+      if (err.message === 'limite') { msg.innerHTML = 'Você já enviou várias mensagens agora. <a href="' + wurl + '" target="_blank" rel="noopener">Fale pelo WhatsApp</a> ou tente de novo daqui a uma hora.'; return; }
       msg.innerHTML = 'Não conseguimos enviar agora. <a href="' + wurl + '" target="_blank" rel="noopener">Envie pelo WhatsApp</a> ou escreva para contato@cproject.com.br.';
     } finally { bt.disabled = false; }
   });

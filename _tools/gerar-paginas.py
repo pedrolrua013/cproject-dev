@@ -8,14 +8,14 @@ Uso (na raiz do repositório):  python3 _tools/gerar-paginas.py
   nos dicionários deste arquivo.
 Rodar o script regrava as páginas, o sitemap e o cabeçalho/rodapé do 404 e da privacidade.
 """
-import json, re
+import json, re, subprocess
 from pathlib import Path
 from urllib.parse import quote
 
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
 SITE = 'https://cproject.com.br'
-VERSAO = '44'
+VERSAO = '45'
 HOJE = __import__('datetime').date.today().isoformat()
 CNPJ = ''  # preencher quando o CNPJ estiver ativo, ex.: '00.000.000/0001-00'
 WHATS = '5511997546685'
@@ -27,12 +27,13 @@ SYM = json.loads((RAIZ / '_tools' / 'simbolos.json').read_text())
 # Nos textos e nas partes, escreva {{preco:slug}}, {{de:slug}} e {{economia:slug}} (ex.: {{preco:sobra}} vira 97).
 # Se o formato de api/_produtos.js mudar e a leitura falhar, o gerador para com erro (nunca gera página com preço errado).
 def _precos():
-    txt = (RAIZ / 'api' / '_produtos.js').read_text(encoding='utf-8')
-    out = {}
-    for m in re.finditer(r"'([a-z0-9-]+)':\s*\{(.*?)\n  \}", txt, re.S):
-        v = re.search(r'\bvalor:\s*([\d.]+)', m.group(2)); d = re.search(r'\bde:\s*([\d.]+)', m.group(2))
-        out[m.group(1)] = (float(v.group(1)), float(d.group(1)) if d else None)
-    return out
+    # lê o catálogo com o próprio Node (o mesmo arquivo que as funções da Vercel usam): sem depender de indentação nem de regex
+    js = "const p=require(process.argv[1]);console.log(JSON.stringify(Object.fromEntries(Object.entries(p).map(([k,v])=>[k,[v.valor,v.de??null]]))))"
+    out = subprocess.run(['node', '-e', js, str(RAIZ / 'api' / '_produtos.js')], capture_output=True, text=True, check=True).stdout
+    precos = {k: (float(v), float(d) if d is not None else None) for k, (v, d) in json.loads(out).items()}
+    for slug, (v, d) in precos.items():  # o catálogo é em reais: um valor em centavos (9700) apareceria 100 vezes maior no site
+        assert 0 <= v < 10000 and (d is None or v <= d < 10000), f'preço estranho no catálogo: {slug} {v} {d}'
+    return precos
 
 
 PRECOS = _precos()
@@ -47,7 +48,11 @@ def com_precos(t):
     def valor(tipo, slug):
         v, de = PRECOS[slug]
         return {'preco': v, 'de': de, 'economia': (de or v) - v}[tipo]
-    return re.sub(r'\{\{(preco|de|economia):([a-z0-9-]+)\}\}', lambda m: reais(valor(m.group(1), m.group(2))), t)
+    r = re.sub(r'\{\{(preco|de|economia):([a-z0-9-]+)\}\}', lambda m: reais(valor(m.group(1), m.group(2))), t)
+    # marcador escrito errado (ex.: {preco:x} dentro de f-string, que pede {{{{preco:x}}}}) não pode ir para o ar
+    sobra = re.search(r'\{+(preco|de|economia):[^}]*\}+', r)
+    assert not sobra, f'marcador de preço sem substituir: {sobra.group(0)}'
+    return r
 
 
 def parte(nome):
@@ -590,7 +595,7 @@ FAQ_LABDATA = [
 
 
 MODELOS = [
-    # arquivo (grátis) ou slug do checkout (pago), área, título, descrição, itens, preço (0 = grátis), prévia
+    # arquivo (grátis) ou slug do checkout (pago), área, título, descrição, itens, preço (0 = grátis; None = do catálogo), prévia
     ('fluxo-de-caixa-v1.xlsx', 'Financeiro', 'Fluxo de caixa simples', 'Entradas, saídas e saldo mês a mês, com as categorias que mais pesam no caixa.',
      ['Saldo mensal e acumulado', 'Contas previstas a pagar', 'Saídas por categoria'], 0, 'bars'),
     ('leads-e-funil-v1.xlsx', 'Comercial', 'Leads e funil de vendas', 'Cada contato, a etapa da negociação e quais origens trazem mais vendas.',
@@ -600,14 +605,16 @@ MODELOS = [
     ('comissao-de-profissionais-v1.xlsx', 'Salões e barbearias', 'Comissão de profissionais', 'O fechamento do mês pronto: quanto cada profissional faturou e quanto recebe.',
      ['Comissão por profissional', 'Faturamento por serviço', 'Formas de pagamento'], 0, 'cols'),
     ('modelo-vendas-metas', 'Comercial', 'Controle de vendas e metas', 'Faturamento, ticket médio e o ranking de vendedores contra a meta do mês.',
-     ['Vendedores x meta', 'Produtos e canais', 'Meta x realizado no ano'], 47, 'cols'),
+     ['Vendedores x meta', 'Produtos e canais', 'Meta x realizado no ano'], None, 'cols'),
     ('modelo-trafego-pago', 'Marketing', 'Dashboard de tráfego pago', 'Meta Ads e Google Ads num painel só, com custo por lead, custo por venda e ROAS.',
-     ['CTR, CPC e CPM', 'Por plataforma e campanha', 'Investimento x receita no ano'], 47, 'line'),
+     ['CTR, CPC e CPM', 'Por plataforma e campanha', 'Investimento x receita no ano'], None, 'line'),
     ('modelo-dre', 'Financeiro', 'DRE gerencial', 'O resultado do negócio mês a mês, da receita bruta ao lucro líquido.',
-     ['Margem de contribuição', 'Ponto de equilíbrio', 'Análise vertical do ano'], 67, 'bars'),
+     ['Margem de contribuição', 'Ponto de equilíbrio', 'Análise vertical do ano'], None, 'bars'),
     ('modelo-marketplace', 'Marketplaces', 'Rentabilidade de marketplace', 'Lucro real no Mercado Livre e na Shopee depois de tarifa, frete, ads, custo e imposto.',
-     ['Lucro por marketplace', 'Curva ABC automática', 'Margem por produto'], 67, 'abc'),
+     ['Lucro por marketplace', 'Curva ABC automática', 'Margem por produto'], None, 'abc'),
 ]
+
+MODELOS = [(*m[:5], PRECOS[m[0]][0] if m[5] is None else m[5], m[6]) for m in MODELOS]
 
 DIALOGO_MODELO = '''<dialog class="md-dlg" id="md-dlg" aria-labelledby="md-dlg-t">
 <button class="md-x" type="button" data-md-fechar aria-label="Fechar">&times;</button>
@@ -657,8 +664,8 @@ def modelos():
     for ref, area, tit, desc, itens, preco, prev in MODELOS:
         li = ''.join(f'<li>{x}</li>' for x in itens)
         if preco:
-            selo = f'<span class="md-sel pago">R$ {preco}</span>'
-            cta = f'<a class="btn md-cta" href="/checkout/?p={ref}" data-origem="modelos" data-plano="{tit}">Comprar por R$ {preco}</a>'
+            selo = f'<span class="md-sel pago">R$ {reais(preco)}</span>'
+            cta = f'<a class="btn md-cta" href="/checkout/?p={ref}" data-origem="modelos" data-plano="{tit}">Comprar por R$ {reais(preco)}</a>'
             tipo = 'pago'
         else:
             selo = '<span class="md-sel gratis">Grátis</span>'
@@ -670,7 +677,7 @@ def modelos():
     filtros = ''.join(f'<button type="button" aria-pressed="{"true" if k == "todos" else "false"}" data-md-f="{k}">{n} <small>{qt[k]}</small></button>'
                       for k, n in [('todos', 'Todos'), ('gratis', 'Grátis'), ('pago', 'Completos')])
     pacote = ('<div class="md-pack rv" data-md-pack><div><span class="eb">Pacote completo</span><h3>Os 4 modelos completos num arquivo só</h3><p>Vendas e metas, tráfego pago, DRE gerencial e rentabilidade de marketplace, pelo valor de menos de três.</p></div>'
-              '<div class="md-pack-r"><div class="ld-price"><span class="de">de <s>R$ 228</s></span><span class="por"><small>R$</small><b>147</b></span></div>'
+              '<div class="md-pack-r"><div class="ld-price"><span class="de">de <s>R$ {{de:modelo-pacote}}</s></span><span class="por"><small>R$</small><b>{{preco:modelo-pacote}}</b></span></div>'
               '<a class="btn ld-buy" href="/checkout/?p=modelo-pacote" data-origem="modelos" data-plano="Pacote de modelos">Comprar o pacote</a><p class="ld-n">Pix no checkout seguro. Download liberado assim que o pagamento é aprovado.</p></div></div>')
     return (f'<section class="sec md" id="modelos" aria-labelledby="t-md"><div class="in">'
             f'<div class="hd rv"><span class="eb">Modelos prontos</span><h2 id="t-md">Planilhas com painel pronto para <em class="g">organizar os seus números</em></h2>'

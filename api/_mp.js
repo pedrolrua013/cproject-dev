@@ -83,7 +83,7 @@ function cifra(email) {
 }
 function decifra(s) {
   try { const raw = Buffer.from(s, 'base64url'); if (raw.length < 7) return ''; const nonce = raw.subarray(0, 6), b = raw.subarray(6), f = fluxo(b.length, nonce);
-    const e = Buffer.from(b.map((c, i) => c ^ f[i])).toString('utf8'); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : ''; } catch { return ''; }
+    const e = Buffer.from(b.map((c, i) => c ^ f[i])).toString('utf8'); return EMAIL_OK.test(e) ? e : ''; } catch { return ''; }
 }
 const ESC = {'_': '_u', '.': '_d', '@': '_a', '+': '_p'};
 function decodificaEmail(s) {
@@ -94,11 +94,16 @@ function referencia(slug, email) {
   const r = `${slug}_k${cifra(email)}`;
   return r.length <= 64 ? r : `${slug}_${uuid().replace(/-/g, '')}`; // e-mail longo demais: a CProject recebe o aviso "Pix gerado" e envia à mão
 }
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function emailDaRef(ref) {
   ref = String(ref || '');
-  const i = ref.indexOf('__');
-  if (i >= 0) return decodificaEmail(ref.slice(i + 2)); // formato antigo
+  // formato atual primeiro: o base64url da parte cifrada pode conter "__" e não pode ser lido como o formato antigo
   const m = ref.match(/^[a-z0-9-]+_k([A-Za-z0-9_-]+)$/);
-  return m ? decifra(m[1]) : '';
+  const novo = m ? decifra(m[1]) : '';
+  if (novo) return novo;
+  const i = ref.indexOf('__');
+  if (i < 0) return '';
+  const antigo = decodificaEmail(ref.slice(i + 2)); // formato antigo: <slug>__<e-mail codificado>
+  return EMAIL_OK.test(antigo) ? antigo : '';
 }
 module.exports = {mp, token, entregaDe, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, produto, texto, slugDaRef, mesmaOrigem, PRODUTOS};

@@ -59,7 +59,7 @@
     if (tipo() === 'pj') return d.slice(0, 14).replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
     return d.slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
   };
-  const mascTel = v => { const d = so(v).slice(0, 11); return d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3') : d.replace(/(\d{2})(\d{0,4})(\d{0,4})/, (m, a, b, c) => `(${a}${a.length === 2 ? ') ' : ''}${b}${c ? '-' + c : ''}`) };
+  const mascTel = v => { let d = so(v); if (d.length > 11 && d.startsWith('55')) d = d.slice(2); d = d.slice(0, 11); return d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3') : d.replace(/(\d{2})(\d{0,4})(\d{0,4})/, (m, a, b, c) => `(${a}${a.length === 2 ? ') ' : ''}${b}${c ? '-' + c : ''}`) };
   f.elements.doc.addEventListener('input', e => { e.target.value = mascDoc(e.target.value) });
   f.elements.whatsapp.addEventListener('input', e => { e.target.value = mascTel(e.target.value) });
   $$('input[name=tipo]', f).forEach(r => r.addEventListener('change', () => {
@@ -76,7 +76,7 @@
     const dv = n => { const p = n === 12 ? [5,4,3,2,9,8,7,6,5,4,3,2] : [6,5,4,3,2,9,8,7,6,5,4,3,2]; const r = p.reduce((a, w, i) => a + +c[i] * w, 0) % 11; return r < 2 ? 0 : 11 - r };
     return dv(12) === +c[12] && dv(13) === +c[13] };
   const regras = {
-    nome: v => tipo() === 'pj' ? v.trim().length > 1 : v.trim().split(/\s+/).length > 1,
+    nome: v => { const p = v.trim().split(/\s+/).filter(w => /\p{L}/u.test(w)); return tipo() === 'pj' ? p.length >= 1 && v.trim().length > 1 : p.length > 1 }, // cada parte com pelo menos uma letra (recusa emoji)
     doc: v => tipo() === 'pj' ? cnpjOk(v) : cpfOk(v),
     whatsapp: v => so(v).length >= 10,
     email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
@@ -111,6 +111,7 @@
       try { r = await comTempo('/api/pix/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...dados, produto: slug }) }) }
       catch { throw new Error('O Pix demorou para ser gerado. Verifique sua internet e tente de novo; se repetir, compre pelo WhatsApp.') }
       const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok && !j.qr) throw new Error('Não conseguimos gerar o Pix agora. Tente de novo em instantes ou compre pelo WhatsApp.');
       if (!r.ok || !j.ok) {
         if (j.erro === 'campos') throw new Error('Confira os dados informados (' + (j.campos || []).map(c => ({ doc: tipo() === 'pj' ? 'CNPJ' : 'CPF', nome: 'nome', email: 'e-mail', whatsapp: 'WhatsApp' }[c] || c)).join(', ') + ').');
         if (j.erro === 'config') { f.hidden = true; $('#ck-off').hidden = false; throw new Error('') }
@@ -133,6 +134,7 @@
     $('#ck-cc').value = pedido.qr;
     $('#ck-st').textContent = 'Aguardando confirmação do pagamento...';
     etapa('pix');
+    if (matchMedia('(max-width: 760px)').matches) { const alvo = pedido.qr64 ? $('#ck-qr').closest('.ck-qr') : $('#ck-cc'); setTimeout(() => alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50) } // no celular o resumo fica em cima: leva direto ao QR
     contagem(); acompanha();
   }
 
@@ -172,9 +174,11 @@
     clearTimeout(poll); clearInterval(relogio);
     $('#ck-ok-mail').textContent = pedido.email;
     const a = $('#ck-acesso');
-    if (j.entrega) { a.href = j.entrega; a.textContent = produto && produto.tipo === 'modelo' ? 'Baixar a planilha' : `Acessar o ${produto ? produto.titulo : 'produto'}`; a.hidden = false; }
+    const entrega = j.entrega || pedido.entrega;
+    if (entrega) { a.href = entrega; a.textContent = produto && produto.tipo === 'modelo' ? 'Baixar a planilha' : `Acessar o ${produto ? produto.titulo : 'produto'}`; a.hidden = false; }
     if (!pedido.ok) dataLayer.push({ event: 'purchase', transaction_id: String(pedido.id), currency: 'BRL', value: j.valor, items: [{ item_id: slug, item_name: produto && produto.titulo, price: j.valor }] });
-    pedido.ok = true; guarda.set(pedido);
+    pedido.ok = true; if (entrega) pedido.entrega = entrega; guarda.set(pedido);
+    const tot = $('.ck-tot span'); if (tot) tot.textContent = 'Total pago';
     etapa('ok'); $('.ck-step[data-etapa=ok]').focus({ preventScroll: true });
   }
   function expira() {
@@ -205,7 +209,7 @@
   function retoma() {
     const g = guarda.get(); if (!g || !g.id) return;
     pedido = g;
-    if (g.ok) { verifica(); return }
+    if (g.ok) { aprovado({ entrega: g.entrega, valor: g.valor }); verifica(); return } // já aprovado: mostra na hora, sem depender da API
     if (g.expira && new Date(g.expira).getTime() < Date.now()) { guarda.set(null); pedido = null; return }
     mostraPix();
   }
