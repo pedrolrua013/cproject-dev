@@ -698,7 +698,7 @@ def main():
     import hashlib, json as _j
     reg_p = RAIZ / '_tools' / 'lastmod.json'
     reg = _j.loads(reg_p.read_text()) if reg_p.exists() else {}
-    urls = [p for p, *_ in PAGINAS] + ['/politica-de-privacidade/']
+    urls = [p for p, *_ in PAGINAS] + ['/politica-de-privacidade/', '/en/portfolio/']
     linhas = []
     for u in urls:
         arq = RAIZ / (u.strip('/') or '.') / 'index.html'
@@ -706,7 +706,7 @@ def main():
         if reg.get(u, {}).get('h') != h:
             reg[u] = {'h': h, 'd': HOJE}
         img = re.search(r'property="og:image" content="([^"]+)"', arq.read_text(encoding='utf-8'))
-        pri = '1.0' if u == '/' else '0.3' if 'privacidade' in u else '0.8'
+        pri = '1.0' if u == '/' else '0.3' if 'privacidade' in u else '0.6' if u.startswith('/en/') else '0.8'
         linhas.append(f'  <url><loc>{SITE}{u}</loc><lastmod>{reg[u]["d"]}</lastmod><priority>{pri}</priority>'
                       + (f'<image:image><image:loc>{img.group(1)}</image:loc></image:image>' if img else '') + '</url>\n')
     reg_p.write_text(_j.dumps(reg, indent=1, ensure_ascii=False))
