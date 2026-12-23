@@ -5,15 +5,18 @@
 //   SMTP_USER (ex.: contato@cproject.com.br), SMTP_PASS,
 //   opcionais: SMTP_HOST (padrão smtp.hostinger.com), SMTP_PORT (padrão 465), CONTACT_TO (padrão contato@cproject.com.br)
 const {smtpEnviar} = require('./_smtp');
+const {mesmaOrigem} = require('./_mp');
+const {criaLimite} = require('./_limite');
+// 5 envios por hora por IP (cada envio vira um e-mail e gasta a cota do SMTP que também manda os e-mails de venda)
+const excedeu = criaLimite({janela: 3600000, max: 5});
 
 const LIMITES = {interesse: 80, nome: 120, empresa: 120, segmento: 80, whatsapp: 20, email: 160, busca: 2000};
-const limpa = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+const limpa = (v, max) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ok: false}); }
-  const origem = req.headers.origin;
-  try { if (origem && new URL(origem).host !== (req.headers.host || '')) return res.status(403).json({ok: false}); }
-  catch { return res.status(403).json({ok: false}); }
+  if (!mesmaOrigem(req)) return res.status(403).json({ok: false}); // só o formulário do próprio site
+  if (excedeu(req)) { res.setHeader('Retry-After', '3600'); return res.status(429).json({ok: false, erro: 'limite'}); }
 
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }

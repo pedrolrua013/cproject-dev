@@ -85,7 +85,7 @@ body.ck{min-height:100vh;display:flex;flex-direction:column;background:radial-gr
 .ck-check path{stroke-dasharray:40;stroke-dashoffset:40;animation:ckd .45s .55s var(--ease) forwards}
 @keyframes ckd{to{stroke-dashoffset:0}}
 .ck-ok-n{font-size:.85rem;color:var(--tx-3)}
-.ck-ft{border-top:1px solid var(--line);padding:22px 0 calc(22px + env(safe-area-inset-bottom));font-size:.82rem;color:var(--tx-4)}
+.ck-ft{border-top:1px solid var(--line);padding:22px 0 calc(22px + env(safe-area-inset-bottom));font-size:.82rem;color:#CFC3DE}
 .ck-ft .in{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .ck-ft a{color:inherit}
 @media (max-width:900px){
@@ -97,7 +97,7 @@ body.ck{min-height:100vh;display:flex;flex-direction:column;background:radial-gr
 @media (max-width:560px){
   #ck-f{grid-template-columns:minmax(0,1fr)}
   .ck-qr-w{grid-template-columns:minmax(0,1fr);justify-items:center}
-  .ck-prod img{width:84px}.ck-itens{display:none}
+  .ck-prod img{width:84px}.ck-itens{margin-top:12px;gap:4px}.ck-itens li{font-size:.85rem}
   .ck-tm{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){.ck-dot,.ck-spin,.ck-check *{animation:none!important;stroke-dashoffset:0!important}}
