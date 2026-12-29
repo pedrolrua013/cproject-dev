@@ -4,6 +4,10 @@ O PDF sai do próprio guia:  node _tools/manual-muse-pdf.cjs  (precisa do Chrome
 Fatos do Muse conferidos em 29/12/2026. Ao mudar preço, menu ou recurso, atualize CONFERIDO.
 """
 CONFERIDO = '29/12/2026'
+from html import escape
+from pathlib import Path
+
+ARQUIVO = '/assets/manual-muse/primeiro-dia-com-o-muse-v1.md'
 PDF = '/assets/manual-muse/manual-do-muse-cproject-v1.pdf'
 
 # ------------------------------------------------------------------ conteúdo do manual
@@ -121,7 +125,7 @@ Entrega: roteiro por horário, custo estimado de cada parte e uma opção para c
 ]
 
 SEMANA = [
-    ('Dia 1', 'Faça os 5 ajustes e a sua apresentação.', '10 min'),
+    ('Dia 1', 'Faça os 5 ajustes e mande o arquivo do primeiro dia.', '20 min'),
     ('Dia 2', 'Escolha um pedido que não precisa de conta conectada e use de verdade.', '10 min'),
     ('Dia 3', 'Repita o mesmo pedido corrigindo o que ficou ruim. Peça para ele guardar a correção.', '10 min'),
     ('Dia 4', 'Ligue uma conta só, em modo leitura. Agenda é um bom começo.', '10 min'),
@@ -141,7 +145,7 @@ FONTES = [
 ]
 
 FAQ_MUSE = [
-    ('O manual é grátis mesmo?', 'É. Você deixa nome, e-mail e WhatsApp e o manual abre na hora, no navegador e em PDF. A gente usa o contato para falar com você sobre os produtos da CProject, e você pode pedir para sair quando quiser.'),
+    ('O manual é grátis mesmo?', 'É. Você deixa nome, e-mail e WhatsApp e o manual abre na hora, no navegador e em PDF, com o arquivo para baixar. A gente usa o contato para falar com você sobre os produtos da CProject, e você pode pedir para sair quando quiser.'),
     ('Preciso pagar o Muse para usar?', 'Não para começar. A Meta oferece uso gratuito com limite semanal e tem planos pagos para quem usa mais. O manual mostra como gastar menos desse limite.'),
     ('Funciona pelo WhatsApp?', 'Os pedidos do manual são texto: dá para colar no app, no muse.ai ou na conversa do Muse no WhatsApp. Os ajustes de privacidade ficam no aplicativo, por isso o manual começa por lá.'),
     ('Nunca usei inteligência artificial. Vou entender?', 'Vai. Cada pedido vem pronto, com os espaços para você preencher entre colchetes. É copiar, trocar e enviar.'),
@@ -163,7 +167,7 @@ def landing(icone, faq):
 <p class="lead">O agente de IA da Meta pesquisa, organiza e executa tarefas por você. Só que ele abre com uma caixa vazia, e caixa vazia ninguém sabe preencher. A gente escreveu o que vem depois do “oi”.</p>
 {capa(icone('asterisco', 'mz-ast'))}</div>
 <div class="mz-form" id="formulario"><form class="fm" id="mz-fm" novalidate aria-labelledby="mz-ft">
-<div class="mz-fh"><h2 id="mz-ft">Receba o manual grátis</h2><p>12 pedidos prontos para copiar, 5 ajustes de segurança e um plano de 7 dias.</p></div>
+<div class="mz-fh"><h2 id="mz-ft">Receba o manual grátis</h2><p>Um arquivo que apresenta você ao Muse, 12 pedidos prontos para copiar e 5 ajustes de segurança.</p></div>
 <input type="hidden" name="interesse" value="Manual do Muse">
 <div class="fl w"><label for="z-nome">Nome</label><input id="z-nome" name="nome" autocomplete="name" maxlength="120" required></div>
 <div class="fl w"><label for="z-mail">E-mail</label><input id="z-mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" required placeholder="voce@empresa.com.br"></div>
@@ -184,7 +188,10 @@ def landing(icone, faq):
 <div class="mz-m ele"><p>Separei 5 opções que entregam em Santos.</p><div class="mz-tab" aria-hidden="true"><i>Opção</i><i>Unidade</i><i>Prazo</i><span>A</span><span></span><span></span><span>B</span><span></span><span></span><span>C</span><span></span><span></span><span>D</span><span></span><span></span><span>E</span><span></span><span></span></div><p>Eu ficaria com a B: o pedido mínimo cabe na sua semana. Quer que eu prepare a mensagem de orçamento para você aprovar?</p></div></div></div>
 </div></section>
 
-<section class="sec light white" aria-labelledby="t-den"><div class="in"><div class="hd rv"><h2 id="t-den">O que tem dentro</h2><p>Um manual para usar com o celular na mão. Você lê um trecho, copia o pedido e manda.</p></div>
+<section class="sec light white" aria-labelledby="t-arq"><div class="in"><div class="hd rv"><h2 id="t-arq">Você manda um arquivo. <em class="g">Ele faz as perguntas.</em></h2><p>Junto com o manual vem o Primeiro dia com o Muse, um arquivo para anexar na conversa. Em vez de você descobrir o que pedir, o agente pergunta.</p></div>
+<ol class="mz-ps rv"><li><b>Anexe</b><span>Mande o arquivo na conversa e escreva “Vamos fazer o meu primeiro dia”.</span></li><li><b>Responda</b><span>São 5 perguntas sobre o seu trabalho e a sua semana. Pode ser por áudio.</span></li><li><b>Aprove</b><span>Ele resolve uma tarefa pequena com você e sugere outra para repetir. Nada fica agendado sem o seu ok.</span></li></ol></div></section>
+
+<section class="sec light" aria-labelledby="t-den"><div class="in"><div class="hd rv"><h2 id="t-den">O que tem dentro</h2><p>Um manual para usar com o celular na mão. Você lê um trecho, copia o pedido e manda.</p></div>
 <div class="mz-den"><ul class="mz-gr rv">{grupos}</ul>
 <div class="mz-ex rv"><h3>Leve um agora</h3><p>Este é um dos 12. Precisa do e-mail conectado, só para leitura.</p>{caixa(amostra[0], amostra[3], 'amostra')}</div></div></div></section>
 
@@ -215,7 +222,8 @@ def guia():
             ped += f'<article class="mg-p"><h4>{t}</h4><p>{s}</p><p class="mg-pr">Precisa de: {prec}</p>{caixa(t, tx, n)}</article>'
     sem = ''.join(f'<li><b>{d}</b><span>{x}</span><em>{m}</em></li>' for d, x, m in SEMANA)
     fon = ''.join(f'<li><a href="{u}" target="_blank" rel="noopener">{t}</a></li>' for t, u in FONTES)
-    cap = [('o-que-e', 'O que ele é'), ('ajustes', '5 ajustes antes de começar'), ('pedido', 'O pedido em 4 linhas'), ('pedidos', '12 pedidos prontos'),
+    roteiro = (Path(__file__).resolve().parent.parent / ARQUIVO.lstrip('/')).read_text(encoding='utf-8').strip()
+    cap = [('o-que-e', 'O que ele é'), ('ajustes', '5 ajustes antes de começar'), ('arquivo', 'O arquivo do primeiro dia'), ('pedido', 'O pedido em 4 linhas'), ('pedidos', '12 pedidos prontos'),
            ('agendar', 'Tarefas que se repetem'), ('espacos', 'Espaços'), ('custo', 'Quanto custa'), ('erros', 'Onde ele erra'), ('semana', 'Plano de 7 dias')]
     ind = ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in cap)
     return f'''<div class="mg"><header class="mg-top"><div class="in"><h1 id="h1">Manual do Muse</h1><p class="lead">O que ajustar, o que pedir e o que não entregar para o agente de IA da Meta.</p>
@@ -230,6 +238,11 @@ def guia():
 
 <section id="ajustes"><h2>5 ajustes antes de começar</h2><p>Separe 10 minutos e faça no aplicativo, não no WhatsApp. É lá que ficam as configurações.</p><ol class="mg-aj">{aj}</ol>{caixa('Apresentação', APRESENTACAO, 'eu')}
 <p class="mg-nota"><b>Quer tirar o Muse do WhatsApp?</b> No celular, abra a conversa com ele, toque na foto no topo, escolha “Desconectar” e confirme. Apagar a conversa ou desinstalar o aplicativo não desconecta, e desconectar não apaga o histórico.</p></section>
+
+<section id="arquivo"><h2>O arquivo do primeiro dia</h2><p>Se você prefere ser conduzido, use este arquivo no lugar da apresentação acima. Anexe na conversa com o Muse e escreva: “Vamos fazer o meu primeiro dia”. Ele faz 5 perguntas, resolve uma tarefa pequena com você e sugere uma para repetir.</p>
+<p>O arquivo é texto puro. Leia antes de mandar: esse é um bom hábito com qualquer coisa que você cola num agente, inclusive as nossas.</p>
+<div class="ctas"><a class="btn mg-b" href="{ARQUIVO}" download data-mz-arq>Baixar o arquivo</a></div>
+<details class="mg-ver"><summary>Ver ou copiar o conteúdo</summary>{caixa('Primeiro dia com o Muse', escape(roteiro), 'arq').replace('Copiar pedido', 'Copiar tudo')}</details></section>
 
 <section id="pedido"><h2>O pedido em 4 linhas</h2><p>Resposta genérica é sintoma de pedido genérico. Estas quatro linhas resolvem a maior parte dos casos, e a terceira é a que quase todo mundo esquece.</p>
 <div class="mg-tw" tabindex="0" role="region" aria-label="As quatro linhas do pedido"><table><thead><tr><th scope="col">Linha</th><th scope="col">Para que serve</th><th scope="col">Exemplo</th></tr></thead><tbody>{lin}</tbody></table></div>{caixa('Exemplo completo', completo, 'ex')}

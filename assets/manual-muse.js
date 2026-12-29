@@ -26,6 +26,7 @@
   }));
 
   $$('[data-mz-pdf]').forEach(a => a.addEventListener('click', () => evento('download_manual_muse', {})));
+  $$('[data-mz-arq]').forEach(a => a.addEventListener('click', () => evento('download_arquivo_muse', {})));
 
   /* formulário */
   const fm = $('#mz-fm'); if (!fm) return;
