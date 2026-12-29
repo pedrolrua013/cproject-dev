@@ -514,9 +514,9 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
     lab = path == '/lab-data/'
     muse = path.startswith('/manual-muse/')
     robots = 'noindex,nofollow' if path in SEM_INDICE else 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
-    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">' if lab else f'\n<link rel="stylesheet" href="/assets/manual-muse.css?v={VERSAO}">' if muse else ''
+    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">' if lab else f'\n<link rel="stylesheet" href="/assets/manual-muse.css?v={VERSAO}-2">' if muse else ''
     xp_body = ' class="pg-sites"' if sx else ' class="pg-lab"' if lab else ''
-    xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else f'\n<script src="/assets/labdata.js?v={VERSAO}" defer></script>' if lab else f'\n<script src="/assets/manual-muse.js?v={VERSAO}" defer></script>' if muse else ''
+    xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else f'\n<script src="/assets/labdata.js?v={VERSAO}" defer></script>' if lab else f'\n<script src="/assets/manual-muse.js?v={VERSAO}-2" defer></script>' if muse else ''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>

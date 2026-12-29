@@ -155,9 +155,10 @@ FAQ_MUSE = [
 
 # ------------------------------------------------------------------ página de captura
 def mascote(nome, alt='', cls='', prioridade=False):
-    # quadro parado primeiro; o manual-muse.js troca pela animação quando o elemento aparece na tela
+    # quadro parado primeiro; o manual-muse.js troca pelo vídeo com transparência quando o elemento aparece na tela
+    w, h = {'acena': (1050, 900), 'trabalha': (1160, 780)}[nome]
     extra = 'fetchpriority="high"' if prioridade else 'loading="lazy"'
-    return f'<img class="mz-mu {cls}" src="/assets/manual-muse/muse-{nome}-v1.webp" data-anim="/assets/manual-muse/muse-{nome}-anim-v1.webp" alt="{alt}" width="480" height="480" decoding="async" {extra}>'
+    return f'<img class="mz-mu {cls}" src="/assets/manual-muse/muse-{nome}-v2.webp" data-clipe="/assets/manual-muse/muse-{nome}-v2.mp4" alt="{alt}" width="{w}" height="{h}" decoding="async" {extra}>'
 
 
 def landing(icone, faq):
@@ -194,7 +195,7 @@ def landing(icone, faq):
 <button type="button" data-mz-p="1" aria-pressed="true"><b>Anexe</b><span>Mande o arquivo na conversa e escreva “Vamos fazer o meu primeiro dia”.</span></button>
 <button type="button" data-mz-p="2" aria-pressed="false"><b>Responda</b><span>São 5 perguntas sobre o seu trabalho e a sua semana. Pode ser por áudio.</span></button>
 <button type="button" data-mz-p="3" aria-pressed="false"><b>Aprove</b><span>Ele resolve uma tarefa pequena e sugere outra para repetir. Nada fica agendado sem o seu ok.</span></button></div></div>
-<div class="mz-tel rv" data-mz-tel data-v="1"><div class="mz-tb"><span class="mz-av"><img src="/assets/manual-muse/muse-acena-v1.webp" alt="" width="44" height="44" loading="lazy"></span><b>Seu Muse</b><small>simulação ilustrativa</small></div>
+<div class="mz-tel rv" data-mz-tel data-v="1"><div class="mz-tb"><span class="mz-av"><img src="/assets/manual-muse/muse-acena-v2.webp" alt="" width="44" height="44" loading="lazy"></span><b>Seu Muse</b><small>simulação ilustrativa</small></div>
 <div class="mz-cv" data-c="1"><p class="mz-m eu mz-doc">{doc}<span>primeiro-dia-com-o-muse.md</span></p><p class="mz-m eu">Vamos fazer o meu primeiro dia</p><p class="mz-m ele">Recebi! São 5 perguntas rápidas. Pode responder por áudio.</p></div>
 <div class="mz-cv" data-c="2"><p class="mz-m ele">O que mais toma o seu tempo na semana?</p><p class="mz-m eu">Responder orçamento, sempre a mesma coisa</p><p class="mz-m ele">Anotado. E como você gosta de falar com cliente?</p></div>
 <div class="mz-cv" data-c="3"><p class="mz-m ele">Escrevi um modelo de orçamento com o seu jeito de falar.</p><p class="mz-m ele">Quer que eu separe os pedidos sem resposta toda segunda, às 8h?</p><p class="mz-ok"><span>Pode agendar</span><span>Agora não</span></p></div>

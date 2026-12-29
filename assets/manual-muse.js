@@ -18,15 +18,73 @@
     setTimeout(() => { b.textContent = rot; }, 2200);
   }));
 
-  /* mascote: o quadro parado vira animação só quando aparece na tela */
+  /* mascote: vídeo com a cor em cima e a transparência embaixo, juntadas em WebGL.
+     Cada clipe toca uma vez só e desenha em todos os lugares visíveis; sem suporte, fica o quadro parado. */
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clipe = src => {
+    const gc = document.createElement('canvas'), gl = gc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) return null;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;varying vec2 u;void main(){float y=u.y*.498+.001;float a=texture2D(t,vec2(u.x,y)).g;a=clamp((a-.03)/.94,0.,1.);vec3 c=texture2D(t,vec2(u.x,y+.5)).rgb;gl_FragColor=vec4(min(c,vec3(a)),a);}'));
+    gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+    const v = document.createElement('video');
+    v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = src;
+    const alvos = []; let ult = -1, pedido = 0;
+    const quadro = () => {
+      pedido = 0; if (v.paused) return;
+      if (v.readyState > 1 && v.currentTime !== ult) {
+        ult = v.currentTime;
+        if (gc.width !== v.videoWidth) { gc.width = v.videoWidth; gc.height = v.videoHeight / 2; gl.viewport(0, 0, gc.width, gc.height); }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        alvos.forEach(a => {
+          if (!a.visivel) return;
+          const w = Math.min(gc.width, Math.round((a.el.clientWidth || 300) * Math.min(devicePixelRatio || 1, 3))), h = Math.round(w * gc.height / gc.width);
+          if (a.c.width !== w || a.c.height !== h) { a.c.width = w; a.c.height = h; }
+          a.x.imageSmoothingQuality = 'high'; a.x.clearRect(0, 0, w, h); a.x.drawImage(gc, 0, 0, w, h);
+          if (a.el !== a.c) { a.el.replaceWith(a.c); a.troca(a.el, a.c); a.el = a.c; }
+        });
+      }
+      pedido = requestAnimationFrame(quadro);
+    };
+    const ajusta = () => {
+      if (alvos.some(a => a.visivel) && !document.hidden) {
+        const r = v.play();
+        if (r) r.then(() => { if (!pedido) pedido = requestAnimationFrame(quadro); }).catch(() => { });
+      } else v.pause();
+    };
+    document.addEventListener('visibilitychange', ajusta);
+    document.addEventListener('pointerdown', () => { if (v.paused) ajusta(); }, { passive: true });
+    return {
+      junta(im, troca) {
+        const c = document.createElement('canvas'); c.className = im.className;
+        if (im.alt) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', im.alt); } else c.setAttribute('aria-hidden', 'true');
+        alvos.push({ el: im, c, x: c.getContext('2d'), visivel: false, troca });
+      },
+      ve(el, sim) { alvos.forEach(a => { if (a.el === el) a.visivel = sim; }); ajusta(); }
+    };
+  };
   if (!calmo && 'IntersectionObserver' in window) {
+    const clipes = {}, dono = new Map();
     const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      const im = new Image(); im.onload = () => { e.target.src = im.src; }; im.src = e.target.dataset.anim;
-    }), { rootMargin: '160px' });
-    const liga = () => $$('[data-anim]').forEach(i => io.observe(i));
+      const el = e.target; let k = dono.get(el);
+      if (!k) {
+        if (!e.isIntersecting) return;
+        const s = el.dataset.clipe; k = s in clipes ? clipes[s] : (clipes[s] = clipe(s));
+        if (!k) { io.unobserve(el); return; }
+        dono.set(el, k);
+        k.junta(el, (de, para) => { io.unobserve(de); dono.set(para, k); io.observe(para); });
+      }
+      k.ve(el, e.isIntersecting);
+    }), { rootMargin: '120px' });
+    const liga = () => $$('[data-clipe]').forEach(i => io.observe(i));
     if (document.readyState === 'complete') liga(); else addEventListener('load', liga);
   }
 
