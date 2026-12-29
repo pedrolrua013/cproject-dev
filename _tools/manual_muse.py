@@ -154,55 +154,72 @@ FAQ_MUSE = [
 
 
 # ------------------------------------------------------------------ página de captura
-def capa(sym):
-    return f'''<div class="mz-capa" aria-hidden="true"><div class="mz-capa-t"><span>CProject Lab</span><span>pt-BR</span></div>
-<div class="mz-capa-s">{sym}</div><p class="mz-capa-n">Manual<br>do Muse</p><p class="mz-capa-a">Leia antes de pedir qualquer coisa.</p></div>'''
+def mascote(nome, alt='', cls='', prioridade=False):
+    # quadro parado primeiro; o manual-muse.js troca pela animação quando o elemento aparece na tela
+    extra = 'fetchpriority="high"' if prioridade else 'loading="lazy"'
+    return f'<img class="mz-mu {cls}" src="/assets/manual-muse/muse-{nome}-v1.webp" data-anim="/assets/manual-muse/muse-{nome}-anim-v1.webp" alt="{alt}" width="480" height="480" decoding="async" {extra}>'
 
 
 def landing(icone, faq):
-    grupos = ''.join(f'<li><b>{g}</b><span>{". ".join(t for t, *_ in ps)}.</span></li>' for g, ps in PEDIDOS)
+    titulos = [t for _, ps in PEDIDOS for t, *_ in ps]
+    fita = lambda ts: f'<div class="mz-fita"><ul>{"".join(f"<li>{t}</li>" for t in ts)}</ul><ul aria-hidden="true">{"".join(f"<li>{t}</li>" for t in ts)}</ul></div>'
     amostra = PEDIDOS[1][1][1]
-    return f'''<section class="mz-hero" aria-labelledby="h1"><div class="in mz-hg">
-<div class="mz-ht"><h1 id="h1">O Muse chegou no WhatsApp. <em class="g">Faltou o manual.</em></h1>
-<p class="lead">O agente de IA da Meta pesquisa, organiza e executa tarefas por você. Só que ele abre com uma caixa vazia, e caixa vazia ninguém sabe preencher. A gente escreveu o que vem depois do “oi”.</p>
-{capa(icone('asterisco', 'mz-ast'))}</div>
-<div class="mz-form" id="formulario"><form class="fm" id="mz-fm" novalidate aria-labelledby="mz-ft">
-<div class="mz-fh"><h2 id="mz-ft">Receba o manual grátis</h2><p>Um arquivo que apresenta você ao Muse, 12 pedidos prontos para copiar e 5 ajustes de segurança.</p></div>
+    seta = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>'
+    doc = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
+    return f'''<section class="mz-hero" aria-labelledby="h1"><i class="mz-bo a" aria-hidden="true"></i><i class="mz-bo b" aria-hidden="true"></i><i class="mz-bo c" aria-hidden="true"></i>
+<div class="in mz-hg">
+<div class="mz-ht"><h1 id="h1">O Muse chegou no WhatsApp. <em>Faltou o manual.</em></h1>
+<p class="lead">O agente de IA da Meta pesquisa, organiza e executa tarefas por você. Só que ele abre com uma caixa vazia. A gente escreveu o que vem depois do “oi”, e é grátis.</p></div>
+<div class="mz-casa" id="formulario">
+<span class="mz-ch x" aria-hidden="true">Resumo da semana pronto</span><span class="mz-ch y" aria-hidden="true">O preço baixou</span><span class="mz-ch z" aria-hidden="true">3 orçamentos parados</span>
+<div class="mz-jan" data-mz-jan><button class="mz-oi" type="button" data-mz-oi aria-label="Cumprimentar o Muse">{mascote('acena', 'Bonequinho do Muse acenando', prioridade=True)}</button></div>
+<form class="fm mz-fala" id="mz-fm" novalidate aria-labelledby="mz-ft">
+<h2 class="sr" id="mz-ft">Receba o manual grátis</h2>
+<p class="mz-bal" data-mz-bal>Oi! Deixa o seu contato e o manual abre na hora.</p>
 <input type="hidden" name="interesse" value="Manual do Muse">
-<div class="fl w"><label for="z-nome">Nome</label><input id="z-nome" name="nome" autocomplete="name" maxlength="120" required></div>
-<div class="fl w"><label for="z-mail">E-mail</label><input id="z-mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" required placeholder="voce@empresa.com.br"></div>
-<div class="fl w"><label for="z-wpp">WhatsApp</label><input id="z-wpp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(13) 90000-0000"></div>
+<div class="fl w mz-pa on"><label for="z-nome">Seu nome</label><input id="z-nome" name="nome" autocomplete="name" maxlength="120" required placeholder="Escreva aqui"></div>
+<div class="fl w mz-pa"><label for="z-mail">Seu e-mail</label><input id="z-mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" required placeholder="voce@empresa.com.br"></div>
+<div class="fl w mz-pa"><label for="z-wpp">Seu WhatsApp</label><input id="z-wpp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(13) 90000-0000"></div>
 <div class="hp" aria-hidden="true"><label for="z-site">Site</label><input id="z-site" name="site" tabindex="-1" autocomplete="off"></div>
-<button class="btn" type="submit">Abrir o manual</button>
+<button class="btn" type="submit"><span data-mz-rot>Abrir o manual</span>{seta}</button>
 <p class="fmsg" role="status" aria-live="polite"></p>
+<div class="mz-pe"><button type="button" class="mz-vo" data-mz-vo hidden>Voltar</button><span class="mz-po" aria-hidden="true"><i class="on"></i><i></i><i></i></span></div>
+</form>
 <p class="mz-lg">Usamos seus dados só para falar com você sobre os produtos da CProject. Veja a <a href="/politica-de-privacidade/">política de privacidade</a>.</p>
-</form></div></div></section>
+</div></div></section>
 
-<section class="sec light" aria-labelledby="t-dif"><div class="in mz-dif">
-<div class="mz-dt rv"><h2 id="t-dif">Ele não entendeu errado. Ele entendeu <em class="g">só o que você escreveu</em>.</h2>
-<p>O Muse trabalha com o que recebe. Pedido curto volta genérico, e a culpa parece ser da ferramenta. Troque o pedido e compare.</p>
-<div class="mz-sw" role="group" aria-label="Comparar pedidos"><button type="button" data-mz="a" aria-pressed="true">Pedido de sempre</button><button type="button" data-mz="b" aria-pressed="false">Pedido do manual</button></div></div>
-<div class="mz-tel rv" data-mz-tel data-v="a"><div class="mz-tb"><span class="mz-av">{icone('asterisco', 'mz-avi')}</span><span><b>Seu agente</b><small>simulação ilustrativa</small></span></div>
-<div class="mz-cv" data-c="a"><p class="mz-m eu">me ajuda com fornecedor de embalagem</p><p class="mz-m ele">Claro! Para escolher um bom fornecedor de embalagem, considere qualidade, preço, prazo de entrega e atendimento. Pesquise bastante e compare as opções. Posso ajudar com mais alguma coisa?</p></div>
-<div class="mz-cv" data-c="b"><p class="mz-m eu"><b>Objetivo:</b> escolher um fornecedor de embalagem para marmita.<br><b>Contexto:</b> vendo 40 por dia em Santos e compro toda semana.<br><b>Limite:</b> só pesquise, não compre.<br><b>Entrega:</b> tabela com 5 opções e a sua escolha.</p>
-<div class="mz-m ele"><p>Separei 5 opções que entregam em Santos.</p><div class="mz-tab" aria-hidden="true"><i>Opção</i><i>Unidade</i><i>Prazo</i><span>A</span><span></span><span></span><span>B</span><span></span><span></span><span>C</span><span></span><span></span><span>D</span><span></span><span></span><span>E</span><span></span><span></span></div><p>Eu ficaria com a B: o pedido mínimo cabe na sua semana. Quer que eu prepare a mensagem de orçamento para você aprovar?</p></div></div></div>
+<section class="mz-cena" aria-labelledby="t-arq"><div class="in mz-cg">
+<div class="mz-ct"><h2 id="t-arq" class="rv">Você manda um arquivo. <em>Ele faz as perguntas.</em></h2>
+<div class="mz-ps rv" role="group" aria-label="Como funciona o primeiro dia">
+<button type="button" data-mz-p="1" aria-pressed="true"><b>Anexe</b><span>Mande o arquivo na conversa e escreva “Vamos fazer o meu primeiro dia”.</span></button>
+<button type="button" data-mz-p="2" aria-pressed="false"><b>Responda</b><span>São 5 perguntas sobre o seu trabalho e a sua semana. Pode ser por áudio.</span></button>
+<button type="button" data-mz-p="3" aria-pressed="false"><b>Aprove</b><span>Ele resolve uma tarefa pequena e sugere outra para repetir. Nada fica agendado sem o seu ok.</span></button></div></div>
+<div class="mz-tel rv" data-mz-tel data-v="1"><div class="mz-tb"><span class="mz-av"><img src="/assets/manual-muse/muse-acena-v1.webp" alt="" width="44" height="44" loading="lazy"></span><b>Seu Muse</b><small>simulação ilustrativa</small></div>
+<div class="mz-cv" data-c="1"><p class="mz-m eu mz-doc">{doc}<span>primeiro-dia-com-o-muse.md</span></p><p class="mz-m eu">Vamos fazer o meu primeiro dia</p><p class="mz-m ele">Recebi! São 5 perguntas rápidas. Pode responder por áudio.</p></div>
+<div class="mz-cv" data-c="2"><p class="mz-m ele">O que mais toma o seu tempo na semana?</p><p class="mz-m eu">Responder orçamento, sempre a mesma coisa</p><p class="mz-m ele">Anotado. E como você gosta de falar com cliente?</p></div>
+<div class="mz-cv" data-c="3"><p class="mz-m ele">Escrevi um modelo de orçamento com o seu jeito de falar.</p><p class="mz-m ele">Quer que eu separe os pedidos sem resposta toda segunda, às 8h?</p><p class="mz-ok"><span>Pode agendar</span><span>Agora não</span></p></div>
+<div class="mz-pal" aria-hidden="true"><span class="mz-st"><i></i><i></i><i></i></span>{mascote('acena', cls='s1')}{mascote('trabalha', cls='s3')}</div></div>
 </div></section>
 
-<section class="sec light white" aria-labelledby="t-arq"><div class="in"><div class="hd rv"><h2 id="t-arq">Você manda um arquivo. <em class="g">Ele faz as perguntas.</em></h2><p>Junto com o manual vem o Primeiro dia com o Muse, um arquivo para anexar na conversa. Em vez de você descobrir o que pedir, o agente pergunta.</p></div>
-<ol class="mz-ps rv"><li><b>Anexe</b><span>Mande o arquivo na conversa e escreva “Vamos fazer o meu primeiro dia”.</span></li><li><b>Responda</b><span>São 5 perguntas sobre o seu trabalho e a sua semana. Pode ser por áudio.</span></li><li><b>Aprove</b><span>Ele resolve uma tarefa pequena com você e sugere outra para repetir. Nada fica agendado sem o seu ok.</span></li></ol></div></section>
+<section class="sec light mz-dentro" aria-labelledby="t-den"><div class="in"><div class="hd rv"><h2 id="t-den">O que vem no manual</h2><p>Feito para usar com o celular na mão: você lê um trecho, copia o pedido e manda.</p></div>
+<div class="mz-be">
+<article class="mz-ca lil rv"><h3>12 pedidos prontos</h3><p>Para vender, organizar a semana, criar conteúdo e comprar melhor. É copiar e trocar o que está entre colchetes.</p>{fita(titulos[:6])}{fita(titulos[6:])}</article>
+<article class="mz-ca cre rv"><h3>O arquivo do primeiro dia</h3><p>Apresenta você ao Muse, para ele parar de responder como se não te conhecesse.</p><span class="mz-fo" aria-hidden="true">{doc}</span></article>
+<article class="mz-ca ver rv"><h3>5 ajustes de segurança</h3><p>O que desligar e conferir antes de conectar e-mail, agenda e carteira.</p><span class="mz-tg" aria-hidden="true"><i></i><i></i><i></i></span></article>
+<article class="mz-ca bra rv"><h3>Um plano de 7 dias</h3><p>De 10 a 20 minutos por dia, uma coisa nova de cada vez.</p><ol class="mz-di" aria-hidden="true"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li></ol></article>
+<article class="mz-ca esc rv"><div><h3>Leve um agora</h3><p>Este é um dos 12. Precisa do e-mail conectado, só para leitura.</p></div>{caixa(amostra[0], amostra[3], 'amostra')}</article>
+</div></div></section>
 
-<section class="sec light" aria-labelledby="t-den"><div class="in"><div class="hd rv"><h2 id="t-den">O que tem dentro</h2><p>Um manual para usar com o celular na mão. Você lê um trecho, copia o pedido e manda.</p></div>
-<div class="mz-den"><ul class="mz-gr rv">{grupos}</ul>
-<div class="mz-ex rv"><h3>Leve um agora</h3><p>Este é um dos 12. Precisa do e-mail conectado, só para leitura.</p>{caixa(amostra[0], amostra[3], 'amostra')}</div></div></div></section>
-
-<section class="sec teal" aria-labelledby="t-seg"><div class="in mz-seg"><div class="rv"><h2 id="t-seg">A parte que o vídeo de 30 segundos <em class="g">não conta</em></h2>
-<p>Todo mundo mostra o Muse comprando geladeira. Pouca gente mostra a chave que vem ligada e deixa as suas conversas treinarem a IA da Meta. O manual começa por ela.</p></div>
-<dl class="rv"><div><dt>Suas conversas</dt><dd>Onde desligar o uso para treinamento e como conferir se desligou.</dd></div><div><dt>Suas contas</dt><dd>Como conectar e-mail e agenda sem dar permissão para enviar nem apagar.</dd></div><div><dt>Seu dinheiro</dt><dd>O que conferir na carteira antes de deixar o agente chegar perto de uma compra.</dd></div><div><dt>Seus clientes</dt><dd>Quais dados nunca deveriam entrar numa conta pessoal.</dd></div></dl></div></section>
+<section class="mz-seg" aria-labelledby="t-seg"><div class="in"><div class="mz-pn rv"><div class="mz-es" aria-hidden="true">{mascote('acena')}</div>
+<h2 id="t-seg">Fofo ele é. <em>Mas confere as chaves.</em></h2>
+<p class="mz-sp">Uma delas já vem ligada e deixa as suas conversas treinarem a IA da Meta. O manual começa por ela.</p>
+<dl><div><dt>Suas conversas</dt><dd>Onde desligar o uso para treinamento e como conferir se desligou.</dd></div><div><dt>Suas contas</dt><dd>Como conectar e-mail e agenda sem dar permissão para enviar nem apagar.</dd></div><div><dt>Seu dinheiro</dt><dd>O que conferir na carteira antes de deixar o agente chegar perto de uma compra.</dd></div><div><dt>Seus clientes</dt><dd>Quais dados nunca deveriam entrar numa conta pessoal.</dd></div></dl></div></div></section>
 
 {faq(FAQ_MUSE, 'sec light')}
 
-<section class="sec mz-fim" aria-labelledby="t-fim"><div class="in"><div class="hd rv"><h2 id="t-fim">A caixa continua vazia. <em class="g">Você, não.</em></h2><p>Abra o manual e mande o primeiro pedido ainda hoje.</p></div><div class="ctas rv"><a class="btn" href="#formulario">Quero o manual grátis</a></div>
-<p class="mz-ind">Material independente da CProject Lab, sem vínculo, patrocínio ou aprovação da Meta. Informações conferidas em {CONFERIDO}.</p></div></section>'''
+<section class="mz-fim" aria-labelledby="t-fim"><div class="in"><h2 id="t-fim" class="rv">Ele já está esperando o seu “oi”.</h2><div class="ctas rv"><a class="btn" href="#formulario">Quero o manual grátis</a></div>
+<div class="mz-fm" aria-hidden="true">{mascote('trabalha')}</div>
+</div><p class="mz-ind">O Muse e o bonequinho são da Meta. Esta página não é: é material independente da CProject Lab, sem vínculo, patrocínio ou aprovação da Meta. Informações conferidas em {CONFERIDO}.</p></section>'''
 
 
 # ------------------------------------------------------------------ manual
@@ -226,7 +243,7 @@ def guia():
     cap = [('o-que-e', 'O que ele é'), ('ajustes', '5 ajustes antes de começar'), ('arquivo', 'O arquivo do primeiro dia'), ('pedido', 'O pedido em 4 linhas'), ('pedidos', '12 pedidos prontos'),
            ('agendar', 'Tarefas que se repetem'), ('espacos', 'Espaços'), ('custo', 'Quanto custa'), ('erros', 'Onde ele erra'), ('semana', 'Plano de 7 dias')]
     ind = ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in cap)
-    return f'''<div class="mg"><header class="mg-top"><div class="in"><h1 id="h1">Manual do Muse</h1><p class="lead">O que ajustar, o que pedir e o que não entregar para o agente de IA da Meta.</p>
+    return f'''<div class="mg"><header class="mg-top"><div class="mg-mu" aria-hidden="true">{mascote('acena')}</div><div class="in"><h1 id="h1">Manual do Muse</h1><p class="lead">O que ajustar, o que pedir e o que não entregar para o agente de IA da Meta.</p>
 <div class="ctas"><a class="btn" href="{PDF}" download data-mz-pdf>Baixar em PDF</a></div><p class="mg-dt">CProject Lab · informações conferidas em {CONFERIDO}. O Muse muda rápido: se um menu estiver diferente, vale o que aparece no seu aplicativo.</p></div></header>
 <div class="in mg-c"><nav class="mg-ind" aria-label="Índice do manual"><ol>{ind}</ol></nav><div class="mg-tx">
 
