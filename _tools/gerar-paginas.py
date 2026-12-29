@@ -11,6 +11,7 @@ Rodar o script regrava as páginas, o sitemap e o cabeçalho/rodapé do 404 e da
 import json, re
 from pathlib import Path
 from urllib.parse import quote
+import manual_muse as mz
 
 RAIZ = Path(__file__).resolve().parent.parent
 PARTES = RAIZ / '_tools' / 'partes'
@@ -499,6 +500,9 @@ SERVICOS = {
 }
 
 
+SEM_INDICE = {'/manual-muse/guia/'}  # páginas entregues a quem preencheu o formulário: fora do Google e do sitemap
+
+
 def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
     jl = jsonld(path, nome, faqs)
     if path == '/lab-data/':
@@ -508,9 +512,11 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
     head = re.sub(r'\?v=\d+', '?v=' + VERSAO, parte('head-comum.html'))
     sx = path == '/sites-e-landing-pages/'
     lab = path == '/lab-data/'
-    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">' if lab else ''
+    muse = path.startswith('/manual-muse/')
+    robots = 'noindex,nofollow' if path in SEM_INDICE else 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
+    xp_head = f'\n<link rel="stylesheet" href="/assets/sites-xp.css?v={VERSAO}">' if sx else f'\n<link rel="stylesheet" href="/assets/labdata.css?v={VERSAO}">\n<link rel="preload" as="image" href="/assets/labdata/poster.webp">' if lab else f'\n<link rel="stylesheet" href="/assets/manual-muse.css?v={VERSAO}">' if muse else ''
     xp_body = ' class="pg-sites"' if sx else ' class="pg-lab"' if lab else ''
-    xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else f'\n<script src="/assets/labdata.js?v={VERSAO}" defer></script>' if lab else ''
+    xp_js = f'\n<script src="/assets/sites-xp.js?v={VERSAO}" defer></script>' if sx else f'\n<script src="/assets/labdata.js?v={VERSAO}" defer></script>' if lab else f'\n<script src="/assets/manual-muse.js?v={VERSAO}" defer></script>' if muse else ''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -519,7 +525,7 @@ def pagina(path, titulo, desc, nome, corpo, og, faqs=None):
 <script src="/assets/loader.js?v={VERSAO}"></script>
 <title>{titulo}</title>
 <meta name="description" content="{desc}">
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="robots" content="{robots}">
 <meta name="google-site-verification" content="2vNHLOhcScBZVfOb1E5L3fmq1Gl3uFsUojf6T8sinZ4">
 <link rel="canonical" href="{SITE}{path}">
 <meta name="theme-color" content="#1D131E">
@@ -680,6 +686,12 @@ PAGINAS = [
     ('/lab-data/', 'Lab Data: planilha vira dashboard · R$ 97 · CProject',
      'Envie sua planilha de Excel e receba um dashboard com KPIs, gráficos, achados escritos e modo apresentação. De R$ 497 por R$ 97 no lançamento.',
      'CProject Lab Data', labdata, 'lab-data', FAQ_LABDATA),
+    ('/manual-muse/', 'Manual do Muse grátis: 12 pedidos prontos · CProject Lab',
+     'O manual em português do Muse, o agente de IA da Meta: ajustes de privacidade, 12 pedidos prontos para copiar e um plano de 7 dias. Grátis.',
+     'Manual do Muse', lambda: mz.landing(icone, faq), 'manual-muse', mz.FAQ_MUSE),
+    ('/manual-muse/guia/', 'Manual do Muse · CProject Lab',
+     'O que ajustar, o que pedir e o que não entregar para o Muse, o agente de IA da Meta.',
+     'Manual do Muse', mz.guia, 'manual-muse', None),
 ]
 
 
@@ -700,7 +712,7 @@ def main():
     import hashlib, json as _j
     reg_p = RAIZ / '_tools' / 'lastmod.json'
     reg = _j.loads(reg_p.read_text()) if reg_p.exists() else {}
-    urls = [p for p, *_ in PAGINAS] + ['/politica-de-privacidade/', '/en/portfolio/']
+    urls = [p for p, *_ in PAGINAS if p not in SEM_INDICE] + ['/politica-de-privacidade/', '/en/portfolio/']
     linhas = []
     for u in urls:
         arq = RAIZ / (u.strip('/') or '.') / 'index.html'
