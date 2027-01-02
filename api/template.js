@@ -2,7 +2,7 @@
 // Uso: /api/template?o=<id da order> (link enviado no e-mail e mostrado no checkout depois do pagamento).
 const fs = require('fs');
 const path = require('path');
-const {mp, token, situacao, idOk, produto, slugDaRef} = require('./_mp');
+const {mp, token, situacao, idOk, produto, slugDaRef, valorOk} = require('./_mp');
 const {criaLimite} = require('./_limite');
 const excedeu = criaLimite({janela: 3600000, max: 30}); // 30 downloads por hora por IP: barra quem tenta números de pedido
 
@@ -23,6 +23,7 @@ module.exports = async (req, res) => {
     const prod = produto(slugDaRef(o.external_reference));
     if (!prod || !prod.arquivo) return pagina(res, 404, 'Compra não encontrada', 'Não achamos um modelo de planilha nesta compra.');
     if (situacao(o) !== 'approved') return pagina(res, 402, 'Pagamento ainda não aprovado', 'Assim que o Pix for aprovado, o download é liberado neste mesmo link.');
+    if (!valorOk(o, prod)) return pagina(res, 402, 'Pagamento não confere', 'O valor pago não confere com o produto. Fale com a gente pelo WhatsApp.');
     const arq = path.join(__dirname, '_arquivos', path.basename(prod.arquivo));
     const dados = fs.readFileSync(arq);
     const tipo = arq.endsWith('.zip') ? 'application/zip' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';

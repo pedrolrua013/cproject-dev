@@ -1,9 +1,9 @@
 // Notificações do Mercado Pago. Quando um Pix do checkout é aprovado, envia o acesso ao comprador e avisa a CProject.
 // Evento: Order (Mercado Pago). Em produção é obrigatório MP_WEBHOOK_SECRET (assinatura secreta em Suas integrações > Webhooks):
-// sem ela o aviso é recusado. Com a assinatura, só vale aviso assinado e recente (10 min). Fora de produção, sem a assinatura,
-// o e-mail ao comprador só sai para pedido criado nas últimas 3 horas.
+// sem ela o aviso é recusado. Com a assinatura, só vale aviso assinado e recente (10 min). Fora de produção, para testar sem a
+// assinatura é preciso ligar MP_WEBHOOK_TEST=1, e aí o e-mail ao comprador só sai para pedido criado nas últimas 3 horas.
 const crypto = require('crypto');
-const {mp, token, situacao, idOk, emailDaRef, entregaDe, produto, texto, slugDaRef} = require('./_mp');
+const {mp, token, situacao, idOk, emailDaRef, entregaDe, produto, texto, slugDaRef, valorOk} = require('./_mp');
 const VALIDADE_AVISO = 10 * 60000, PEDIDO_RECENTE = 3 * 3600000, JA_ENTREGUE = 30 * 60000;
 // Pedidos já entregues nesta instância do servidor: um aviso repetido (inclusive as novas tentativas do Mercado Pago) não reenvia e-mails.
 // Vale por instância; entre instâncias diferentes ainda pode sair um e-mail repetido.
@@ -18,7 +18,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 function assinaturaOk(req, dataId) {
   const segredo = process.env.MP_WEBHOOK_SECRET;
   if (!segredo) {
-    if (process.env.VERCEL_ENV !== 'production') return true;
+    if (process.env.VERCEL_ENV !== 'production' && process.env.MP_WEBHOOK_TEST === '1') return true;
     console.error('mp-webhook: MP_WEBHOOK_SECRET não configurado; aviso recusado (configure a assinatura secreta do webhook)');
     return false;
   }
@@ -50,6 +50,7 @@ module.exports = async (req, res) => {
     const slug = slugDaRef(p.external_reference);
     const prod = produto(slug);
     if (!prod || situacao(p) !== 'approved') return res.status(200).json({ok: true});
+    if (!valorOk(p, prod)) { console.warn('mp-webhook: valor abaixo do catálogo, entrega bloqueada', p.id, p.total_amount); return res.status(200).json({ok: true}); }
     const criado = Date.parse(p.created_date || p.date_created || '');
     if (!process.env.MP_WEBHOOK_SECRET && !(Number.isFinite(criado) && Date.now() - criado <= PEDIDO_RECENTE)) {
       console.warn('mp-webhook: aviso sem assinatura de pedido antigo ou sem data ignorado (configure MP_WEBHOOK_SECRET)', p.id);

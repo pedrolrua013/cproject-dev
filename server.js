@@ -11,11 +11,13 @@ function enviar(res, status, arq) {
   res.writeHead(status, cab); fs.createReadStream(arq).pipe(res);
 }
 http.createServer((req, res) => {
+ try {
   let url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const alvo = path.normalize(path.join(RAIZ, url));
-  if (!alvo.startsWith(RAIZ)) { res.writeHead(400); return res.end(); }
+  if (alvo !== RAIZ && !alvo.startsWith(RAIZ + path.sep)) { res.writeHead(400); return res.end(); }
   if (!url.endsWith('/') && !path.extname(url) && fs.existsSync(path.join(alvo, 'index.html'))) { res.writeHead(301, { Location: url + '/' }); return res.end(); }
   const arq = url.endsWith('/') ? path.join(alvo, 'index.html') : alvo;
   if (fs.existsSync(arq) && fs.statSync(arq).isFile()) return enviar(res, 200, arq);
   enviar(res, 404, path.join(RAIZ, '404.html'));
+ } catch (e) { try { res.writeHead(400); res.end(); } catch (_) {} }
 }).listen(process.env.PORT || 3000);

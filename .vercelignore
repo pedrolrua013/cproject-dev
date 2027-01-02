@@ -7,3 +7,6 @@ serve.json
 package-lock.json
 node_modules
 server.js
+.env
+.env.*
+*.pem

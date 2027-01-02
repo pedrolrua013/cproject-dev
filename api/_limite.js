@@ -10,7 +10,17 @@ function ipDe(req) {
   return String(Array.isArray(v) ? v[0] : v).split(',')[0].trim();
 }
 // IPv6: uma pessoa costuma ter um bloco /64 inteiro, então o limite vale para o bloco. Sem IP, todos dividem o mesmo balde.
-const chaveIp = ip => !ip ? 'sem-ip' : ip.includes(':') ? ip.split(':').slice(0, 4).join(':') + '::/64' : ip;
+function expandeIPv6(ip) {
+  ip = ip.replace(/^\[|\]$/g, '').split('%')[0];
+  const v4 = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i); // IPv4 escrito como IPv6: vale o IPv4
+  if (v4) return v4[1];
+  if (!ip.includes(':')) return ip;
+  const [cab, cau = ''] = ip.split('::');
+  const a = cab ? cab.split(':') : [], z = cau ? cau.split(':') : [];
+  const meio = Array(Math.max(0, 8 - a.length - z.length)).fill('0');
+  return [...a, ...meio, ...z].map(x => x || '0').join(':');
+}
+const chaveIp = ip => { const e = ip ? expandeIPv6(ip) : ''; return !e ? 'sem-ip' : e.includes(':') ? e.split(':').slice(0, 4).map(x => x.replace(/^0+(?=.)/, '').toLowerCase()).join(':') + '::/64' : e; };
 
 // criaLimite({janela, max}) devolve excedeu(req): true quando o IP já usou as `max` vezes dentro da janela.
 function criaLimite({janela, max}) {

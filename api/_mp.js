@@ -106,4 +106,8 @@ function emailDaRef(ref) {
   const antigo = decodificaEmail(ref.slice(i + 2)); // formato antigo: <slug>__<e-mail codificado>
   return EMAIL_OK.test(antigo) ? antigo : '';
 }
-module.exports = {mp, token, entregaDe, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, produto, texto, slugDaRef, mesmaOrigem, PRODUTOS};
+// O valor cobrado é sempre o do catálogo no dia da compra. Aqui só se recusa pedido de valor simbólico: comparar com o preço de hoje
+// travaria quem comprou antes de um aumento, ou com desconto.
+const valorOk = (o, prod) => { const v = Number(o && o.total_amount); return !o || o.total_amount == null || !Number.isFinite(v) || v >= prod.valor * 0.1; };
+
+module.exports = {mp, token, valorOk, entregaDe, cpfOk, cnpjOk, so, resumo, situacao, idOk, uuid, referencia, emailDaRef, produto, texto, slugDaRef, mesmaOrigem, PRODUTOS};
